@@ -36,7 +36,7 @@ type PlanBlock = {
 };
 
 type PlanDay = {
-  day: StrongDayRotation;
+  day: string;
   blocks: PlanBlock[];
 };
 
@@ -158,7 +158,7 @@ function buildDay(day: PlanDay): ExerciseBlock[] {
     };
   });
 
-  if (!FLEXIBILITY_FIRST_DAYS.has(day.day)) return blocks;
+  if (!FLEXIBILITY_FIRST_DAYS.has(day.day as StrongDayRotation)) return blocks;
 
   const withoutExistingMobility = blocks
     .map((block) => ({
@@ -171,25 +171,27 @@ function buildDay(day: PlanDay): ExerciseBlock[] {
       estimatedMinutes: estimateMinutes(block.exercises),
     }));
 
-  return [flexibilityBlock(day.day), ...withoutExistingMobility];
+  return [flexibilityBlock(day.day as StrongDayRotation), ...withoutExistingMobility];
 }
 
 const weekDays = (plan.weeks[0]?.days ?? []) as PlanDay[];
+const rotationKey = (day: PlanDay["day"]): StrongDayRotation => day[0] as StrongDayRotation;
+const dayFor = (rotation: StrongDayRotation) => weekDays.find((day) => rotationKey(day.day) === rotation)!;
 
 export const strongProgramBlocks: Record<StrongDayRotation, ExerciseBlock[]> = {
-  A: buildDay(weekDays.find((d) => d.day === "A")!),
-  B: buildDay(weekDays.find((d) => d.day === "B")!),
-  C: buildDay(weekDays.find((d) => d.day === "C")!),
-  D: buildDay(weekDays.find((d) => d.day === "D")!),
-  E: buildDay(weekDays.find((d) => d.day === "E")!),
+  A: buildDay({ ...dayFor("A"), day: "A" }),
+  B: buildDay({ ...dayFor("B"), day: "B" }),
+  C: buildDay({ ...dayFor("C"), day: "C" }),
+  D: buildDay({ ...dayFor("D"), day: "D" }),
+  E: buildDay({ ...dayFor("E"), day: "E" }),
 };
 
 export const STRONG_DAY_LABELS: Record<StrongDayRotation, string> = {
-  A: "Monday · Upper",
-  B: "Tuesday · Lower",
+  A: "Monday · Upper 1",
+  B: "Tuesday · Lower 1 (knee)",
   C: "Wednesday · Cardio + core",
-  D: "Thursday · Upper",
-  E: "Friday · Lower",
+  D: "Thursday · Upper 2",
+  E: "Friday · Lower 2",
 };
 
 export function getStrongBlocksForDay(day: StrongDayRotation): ExerciseBlock[] {

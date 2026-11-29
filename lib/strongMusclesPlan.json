@@ -1,20 +1,20 @@
 {
-  "name": "Gilly Upper/Lower Shred v5 (Knee-Strong, multi-ligament safe)",
+  "name": "Gilly Upper/Lower Shred v6 (Knee-Strong, ADHD-easy)",
   "weeks": [
     {
       "week": 1,
       "days": [
         {
-          "day": "A",
+          "day": "A - Upper 1",
           "blocks": [
             {
-              "name": "Warm-up (~6 min)",
+              "name": "1. Warm-up (~6 min)",
               "exercises": [
                 {
                   "id": "ua-cat",
                   "name": "Cat-camel",
                   "minutes": 2,
-                  "description": "Slow spine flow",
+                  "description": "Slow spine flow. No rest, go to the next move.",
                   "videoUrl": "https://www.youtube.com/watch?v=SZoC9aIa-gg"
                 },
                 {
@@ -22,7 +22,7 @@
                   "name": "Bird dog",
                   "sets": 1,
                   "reps": 8,
-                  "description": "8 per side, hold 2-3 sec. Hips level",
+                  "description": "8 per side, hold 2-3 sec, hips level. No rest, go to the next move.",
                   "videoUrl": "https://www.youtube.com/watch?v=pd5FnfjhNRs"
                 },
                 {
@@ -30,19 +30,20 @@
                   "name": "Band pull-aparts",
                   "sets": 1,
                   "reps": 15,
+                  "description": "Squeeze shoulder blades. No rest, start block 2.",
                   "videoUrl": "https://www.youtube.com/watch?v=fo3ogdhMFLo"
                 }
               ]
             },
             {
-              "name": "Superset A (chest + back)",
+              "name": "2. Superset A (chest + back)",
               "exercises": [
                 {
                   "id": "ua-1",
                   "name": "Incline dumbbell press",
                   "sets": 3,
                   "reps": 10,
-                  "description": "Superset: do one set of each back-to-back, then rest 90 sec. 8-10 reps",
+                  "description": "Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=6tW4LUaOxlE"
                 },
                 {
@@ -50,19 +51,20 @@
                   "name": "Chest-supported row",
                   "sets": 3,
                   "reps": 10,
+                  "description": "Relaxed grip or straps, stop if pinky burns. Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=ro2vfHfD0DQ"
                 }
               ]
             },
             {
-              "name": "Superset B (chest + back)",
+              "name": "3. Superset B (chest + back)",
               "exercises": [
                 {
                   "id": "ua-3",
                   "name": "Machine chest press",
                   "sets": 3,
                   "reps": 10,
-                  "description": "Superset: do one set of each back-to-back, then rest 90 sec. ",
+                  "description": "Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=N7DjfGB8-xY"
                 },
                 {
@@ -70,19 +72,20 @@
                   "name": "Lat pulldown (neutral grip)",
                   "sets": 3,
                   "reps": 10,
+                  "description": "Relaxed grip or straps, stop if pinky burns. Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=MfC1A3aZRro"
                 }
               ]
             },
             {
-              "name": "Shoulders",
+              "name": "4. Shoulders",
               "exercises": [
                 {
                   "id": "ua-5",
                   "name": "Seated DB shoulder press",
                   "sets": 3,
                   "reps": 10,
-                  "description": "Back supported. Rest 90 sec",
+                  "description": "Back supported. Rest 90s.",
                   "videoUrl": "https://www.youtube.com/watch?v=t-hqRPjpaw8"
                 },
                 {
@@ -90,20 +93,20 @@
                   "name": "Lateral raise",
                   "sets": 4,
                   "reps": 15,
-                  "description": "12-15 reps. Rest 60 sec",
+                  "description": "Rest 60s.",
                   "videoUrl": "https://www.youtube.com/watch?v=3VcKaXpzqRo"
                 }
               ]
             },
             {
-              "name": "Superset C (arms)",
+              "name": "5. Superset C (arms)",
               "exercises": [
                 {
                   "id": "ua-7",
                   "name": "EZ-bar curl",
                   "sets": 3,
                   "reps": 10,
-                  "description": "Superset: do one set of each back-to-back, then rest 90 sec. 8-10 reps. Rest 60 sec",
+                  "description": "Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=kwG2ipFRgfo"
                 },
                 {
@@ -111,36 +114,54 @@
                   "name": "Cable pushdown",
                   "sets": 2,
                   "reps": 12,
+                  "description": "Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=2-LAMcpzODU"
                 }
               ]
             },
             {
-              "name": "Grip",
+              "name": "6. Grip",
               "exercises": [
                 {
                   "id": "ua-9",
                   "name": "Farmer carry (moderate dumbbells)",
                   "sets": 3,
                   "holdSeconds": 35,
-                  "description": "30-40 sec walk, tall posture",
+                  "description": "35 sec walk, tall posture. Use straps or loose hook grip, stop if pinky burns. Rest 90s.",
                   "videoUrl": "https://www.youtube.com/watch?v=lLAw6fUccKA"
+                }
+              ]
+            },
+            {
+              "name": "Bad-day version (optional)",
+              "exercises": [
+                {
+                  "id": "ua-min",
+                  "name": "Minimum day",
+                  "description": "If low energy: do Warm-up + block 2 only and leave."
                 }
               ]
             }
           ]
         },
         {
-          "day": "B",
+          "day": "B - Lower 1 (knee)",
           "blocks": [
             {
-              "name": "Warm-up (~6 min)",
+              "name": "1. Warm-up (~11 min)",
               "exercises": [
+                {
+                  "id": "la-bw",
+                  "name": "Backward walking (treadmill)",
+                  "minutes": 5,
+                  "description": "Easy pace, no incline. Hold the rails if needed, then go to the next move.",
+                  "videoUrl": "https://www.youtube.com/watch?v=kQvm1_KQ2Jg"
+                },
                 {
                   "id": "la-cat",
                   "name": "Cat-camel",
                   "minutes": 2,
-                  "description": "Slow spine flow",
+                  "description": "Slow spine flow. No rest, go to the next move.",
                   "videoUrl": "https://www.youtube.com/watch?v=SZoC9aIa-gg"
                 },
                 {
@@ -148,13 +169,14 @@
                   "name": "Bird dog",
                   "sets": 1,
                   "reps": 8,
-                  "description": "8 per side, hold 2-3 sec. Hips level",
+                  "description": "8 per side, hold 2-3 sec, hips level. No rest, go to the next move.",
                   "videoUrl": "https://www.youtube.com/watch?v=pd5FnfjhNRs"
                 },
                 {
                   "id": "la-mob",
                   "name": "Hip and ankle mobility",
                   "minutes": 2,
+                  "description": "Easy range, no forcing. No rest, go to the next move.",
                   "videoUrl": "https://www.youtube.com/watch?v=WUKHM6-ekJM"
                 },
                 {
@@ -162,20 +184,20 @@
                   "name": "Banded terminal knee extension",
                   "sets": 2,
                   "reps": 15,
-                  "description": "Band behind knee, squeeze quad to fully straighten. Wakes up the quad before loading",
+                  "description": "Band behind the knee, squeeze the quad to fully straighten. Rest 30s between sets, then start block 2.",
                   "videoUrl": "https://www.youtube.com/watch?v=Z4eAZoKp7NA"
                 }
               ]
             },
             {
-              "name": "Knee strength",
+              "name": "2. Knee strength",
               "exercises": [
                 {
                   "id": "la-iso",
                   "name": "Spanish squat or wall sit (isometric)",
                   "sets": 4,
                   "holdSeconds": 40,
-                  "description": "30-45 sec holds, rest 60 sec. Builds quad strength and often calms knee pain. Pain 0-3/10 is OK",
+                  "description": "40 sec holds. Builds quad strength and often calms knee pain. Pain 0-3/10 is OK. Rest 60s.",
                   "videoUrl": "https://www.youtube.com/watch?v=jlszmnVFO_o"
                 },
                 {
@@ -183,7 +205,7 @@
                   "name": "Leg press (short range)",
                   "sets": 3,
                   "reps": 12,
-                  "description": "10-12 reps. Knees stop at ~90 degrees, no deeper. Rest 90 sec",
+                  "description": "Knees stop at about 90 degrees, no deeper. Rest 90s.",
                   "videoUrl": "https://www.youtube.com/watch?v=IZxyjW7MPJQ"
                 },
                 {
@@ -191,7 +213,7 @@
                   "name": "Low step-up (6-8 inch box)",
                   "sets": 3,
                   "reps": 10,
-                  "description": "10 per leg. 3-sec controlled lowering. Knee tracks over 2nd toe",
+                  "description": "10 per leg. 3-sec controlled lowering. Knee tracks over 2nd toe. Rest 60s.",
                   "videoUrl": "https://www.youtube.com/watch?v=dQqApCGd5Ss"
                 },
                 {
@@ -199,20 +221,20 @@
                   "name": "Leg extension (from ~90 degrees to straight)",
                   "sets": 3,
                   "reps": 12,
-                  "description": "Graft is mature, so full lockout is OK. Start light, 2-sec squeeze at top, 3-sec lowering. Add weight slowly. Back off if deep knee pain goes above 3/10",
+                  "description": "Start light. 2-sec squeeze at top, 3-sec lowering. Full lockout is OK. Stop if knee pain goes above 3/10. Rest 90s.",
                   "videoUrl": "https://www.youtube.com/watch?v=YyvSfVjQeL0"
                 }
               ]
             },
             {
-              "name": "Superset (glutes + calves)",
+              "name": "3. Superset (glutes + calves)",
               "exercises": [
                 {
                   "id": "la-gb",
                   "name": "Floor glute bridge",
                   "sets": 3,
                   "reps": 12,
-                  "description": "Superset: one set of each back-to-back, rest 90 sec. 1-sec pause. Builds posterior chain with little knee shear",
+                  "description": "1-sec pause at the top. Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=wPM8icPu6H8"
                 },
                 {
@@ -220,59 +242,79 @@
                   "name": "Standing calf raise",
                   "sets": 3,
                   "reps": 15,
+                  "description": "Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=-M4-G8p8fmc"
                 }
               ]
             },
             {
-              "name": "Balance",
+              "name": "4. Balance + core",
               "exercises": [
                 {
                   "id": "la-bal",
                   "name": "Single-leg balance (bad leg first)",
                   "sets": 3,
                   "holdSeconds": 30,
-                  "description": "Soft knee, near a rail. Progress: eyes closed, then foam pad",
+                  "description": "Soft knee, near a rail. Progress: eyes closed, then foam pad. Rest 30s.",
                   "videoUrl": "https://www.youtube.com/watch?v=7SF7AYh2_Yw"
+                },
+                {
+                  "id": "la-pallof",
+                  "name": "Pallof press",
+                  "sets": 3,
+                  "reps": 10,
+                  "description": "10 per side, brace and don't rotate. Rest 60s.",
+                  "videoUrl": "https://www.youtube.com/watch?v=n8ZZG9gElhs"
                 }
               ]
             },
             {
-              "name": "Cardio",
+              "name": "5. Cardio",
               "exercises": [
                 {
                   "id": "la-6",
                   "name": "Stationary bike",
                   "minutes": 10,
-                  "description": "Easy flush for the knee",
+                  "description": "Easy flush for the knee.",
                   "videoUrl": "https://www.youtube.com/watch?v=EQuzN-2wmyE"
+                }
+              ]
+            },
+            {
+              "name": "Bad-day version (optional)",
+              "exercises": [
+                {
+                  "id": "la-min",
+                  "name": "Minimum day",
+                  "description": "If low energy: do Warm-up + block 2 only and leave."
                 }
               ]
             }
           ]
         },
         {
-          "day": "C",
+          "day": "C - Cardio + core",
           "blocks": [
             {
-              "name": "Cardio",
+              "name": "1. Cardio",
               "exercises": [
                 {
                   "id": "cc-1",
                   "name": "Bike or elliptical",
                   "minutes": 45,
-                  "description": "Pace where you can talk in short sentences",
+                  "description": "45 min. To fight boredom, do 2 min hard / 2 min easy, or keep a talking pace.",
                   "videoUrl": "https://www.youtube.com/watch?v=B06008plfVk"
                 }
               ]
             },
             {
-              "name": "Back health core",
+              "name": "2. Back health core",
               "exercises": [
                 {
                   "id": "cc-2",
                   "name": "Cat-camel",
                   "minutes": 2,
+                  "description": "Slow spine flow. No rest, go to the next move.",
                   "videoUrl": "https://www.youtube.com/watch?v=SZoC9aIa-gg"
                 },
                 {
@@ -280,7 +322,7 @@
                   "name": "Dead bug",
                   "sets": 3,
                   "reps": 10,
-                  "description": "10 per side. Low back on floor",
+                  "description": "10 per side, low back on the floor. Rest 45s.",
                   "videoUrl": "https://www.youtube.com/watch?v=g_BYB0R-4Ws"
                 },
                 {
@@ -288,7 +330,7 @@
                   "name": "Bird dog",
                   "sets": 2,
                   "reps": 10,
-                  "description": "10 per side, hold 2-3 sec",
+                  "description": "10 per side, hold 2-3 sec. Rest 45s.",
                   "videoUrl": "https://www.youtube.com/watch?v=pd5FnfjhNRs"
                 },
                 {
@@ -296,7 +338,7 @@
                   "name": "Side plank",
                   "sets": 3,
                   "holdSeconds": 30,
-                  "description": "30 sec each side",
+                  "description": "30 sec each side. Rest 45s.",
                   "videoUrl": "https://www.youtube.com/watch?v=iNbH7_edNI8"
                 }
               ]
@@ -304,16 +346,16 @@
           ]
         },
         {
-          "day": "D",
+          "day": "D - Upper 2",
           "blocks": [
             {
-              "name": "Warm-up (~6 min)",
+              "name": "1. Warm-up (~6 min)",
               "exercises": [
                 {
                   "id": "ub-cat",
                   "name": "Cat-camel",
                   "minutes": 2,
-                  "description": "Slow spine flow",
+                  "description": "Slow spine flow. No rest, go to the next move.",
                   "videoUrl": "https://www.youtube.com/watch?v=SZoC9aIa-gg"
                 },
                 {
@@ -321,7 +363,7 @@
                   "name": "Bird dog",
                   "sets": 1,
                   "reps": 8,
-                  "description": "8 per side, hold 2-3 sec. Hips level",
+                  "description": "8 per side, hold 2-3 sec, hips level. No rest, go to the next move.",
                   "videoUrl": "https://www.youtube.com/watch?v=pd5FnfjhNRs"
                 },
                 {
@@ -329,19 +371,20 @@
                   "name": "Band pull-aparts",
                   "sets": 1,
                   "reps": 15,
+                  "description": "Squeeze shoulder blades. No rest, start block 2.",
                   "videoUrl": "https://www.youtube.com/watch?v=fo3ogdhMFLo"
                 }
               ]
             },
             {
-              "name": "Superset A (chest + back)",
+              "name": "2. Superset A (chest + back)",
               "exercises": [
                 {
                   "id": "ub-1",
                   "name": "Flat dumbbell or machine chest press",
                   "sets": 3,
                   "reps": 10,
-                  "description": "Superset: do one set of each back-to-back, then rest 90 sec. 8-10 reps",
+                  "description": "Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=VmB1G1K7v94"
                 },
                 {
@@ -349,20 +392,20 @@
                   "name": "One-arm dumbbell row (bench-supported)",
                   "sets": 3,
                   "reps": 10,
-                  "description": "10 per arm",
+                  "description": "10 per arm. Relaxed grip or straps, stop if pinky burns. Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=pYcpY20QaE8"
                 }
               ]
             },
             {
-              "name": "Superset B (back + chest)",
+              "name": "3. Superset B (back + chest)",
               "exercises": [
                 {
                   "id": "ub-3",
                   "name": "Lat pulldown (shoulder-width grip)",
                   "sets": 3,
                   "reps": 10,
-                  "description": "Superset: do one set of each back-to-back, then rest 90 sec. ",
+                  "description": "Relaxed grip or straps, stop if pinky burns. Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=CAwf7n6Luuc"
                 },
                 {
@@ -370,19 +413,20 @@
                   "name": "Cable chest fly",
                   "sets": 3,
                   "reps": 12,
+                  "description": "Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=Iwe6AmxVf7o"
                 }
               ]
             },
             {
-              "name": "Superset C (shoulders)",
+              "name": "4. Superset C (shoulders)",
               "exercises": [
                 {
                   "id": "ub-5",
                   "name": "Lateral raise",
                   "sets": 4,
                   "reps": 15,
-                  "description": "Superset: do one set of each back-to-back, then rest 90 sec. 12-15 reps. Rest 60 sec",
+                  "description": "Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=3VcKaXpzqRo"
                 },
                 {
@@ -390,19 +434,20 @@
                   "name": "Face pull",
                   "sets": 3,
                   "reps": 15,
+                  "description": "Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=V8dZ3pyiCBo"
                 }
               ]
             },
             {
-              "name": "Superset D (arms)",
+              "name": "5. Superset D (arms)",
               "exercises": [
                 {
                   "id": "ub-7",
                   "name": "Hammer curl",
                   "sets": 3,
                   "reps": 10,
-                  "description": "Superset: do one set of each back-to-back, then rest 90 sec. Rest 60 sec",
+                  "description": "Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=zC3nLlEvin4"
                 },
                 {
@@ -410,23 +455,41 @@
                   "name": "Overhead rope extension (light)",
                   "sets": 2,
                   "reps": 12,
+                  "description": "Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=l4i7iDLiMXs"
+                }
+              ]
+            },
+            {
+              "name": "Bad-day version (optional)",
+              "exercises": [
+                {
+                  "id": "ub-min",
+                  "name": "Minimum day",
+                  "description": "If low energy: do Warm-up + block 2 only and leave."
                 }
               ]
             }
           ]
         },
         {
-          "day": "E",
+          "day": "E - Lower 2",
           "blocks": [
             {
-              "name": "Warm-up (~6 min)",
+              "name": "1. Warm-up (~11 min)",
               "exercises": [
+                {
+                  "id": "lb-bw",
+                  "name": "Backward walking (treadmill)",
+                  "minutes": 5,
+                  "description": "Easy pace, no incline. Hold the rails if needed, then go to the next move.",
+                  "videoUrl": "https://www.youtube.com/watch?v=kQvm1_KQ2Jg"
+                },
                 {
                   "id": "lb-cat",
                   "name": "Cat-camel",
                   "minutes": 2,
-                  "description": "Slow spine flow",
+                  "description": "Slow spine flow. No rest, go to the next move.",
                   "videoUrl": "https://www.youtube.com/watch?v=SZoC9aIa-gg"
                 },
                 {
@@ -434,13 +497,14 @@
                   "name": "Bird dog",
                   "sets": 1,
                   "reps": 8,
-                  "description": "8 per side, hold 2-3 sec. Hips level",
+                  "description": "8 per side, hold 2-3 sec, hips level. No rest, go to the next move.",
                   "videoUrl": "https://www.youtube.com/watch?v=pd5FnfjhNRs"
                 },
                 {
                   "id": "lb-mob",
                   "name": "Hip and ankle mobility",
                   "minutes": 2,
+                  "description": "Easy range, no forcing. No rest, go to the next move.",
                   "videoUrl": "https://www.youtube.com/watch?v=WUKHM6-ekJM"
                 },
                 {
@@ -448,20 +512,20 @@
                   "name": "Banded terminal knee extension",
                   "sets": 2,
                   "reps": 15,
-                  "description": "Band behind knee, squeeze quad to fully straighten. Wakes up the quad before loading",
+                  "description": "Band behind the knee, squeeze the quad to fully straighten. Rest 30s between sets, then start block 2.",
                   "videoUrl": "https://www.youtube.com/watch?v=Z4eAZoKp7NA"
                 }
               ]
             },
             {
-              "name": "Main",
+              "name": "2. Main (squat + step-down)",
               "exercises": [
                 {
                   "id": "lb-1",
                   "name": "Box squat (goblet)",
                   "sets": 3,
                   "reps": 10,
-                  "description": "Box at knee height or higher so you never go below 90 degrees. Knees track over toes, no caving in",
+                  "description": "Box at knee height or higher, never below 90 degrees. Knees track over toes, no caving in. Rest 90s.",
                   "videoUrl": "https://www.youtube.com/watch?v=7uSuVN1rjKo"
                 },
                 {
@@ -469,20 +533,20 @@
                   "name": "Slow step-down (4-6 inch box)",
                   "sets": 2,
                   "reps": 8,
-                  "description": "8 per leg, 3-4 sec lowering, light heel tap. Knee control",
+                  "description": "8 per leg, 3-4 sec lowering, light heel tap. Rest 60s.",
                   "videoUrl": "https://www.youtube.com/watch?v=dQqApCGd5Ss"
                 }
               ]
             },
             {
-              "name": "Superset A (glutes + hamstrings)",
+              "name": "3. Superset A (glutes + hamstrings)",
               "exercises": [
                 {
                   "id": "lb-2",
                   "name": "Hip thrust",
                   "sets": 3,
                   "reps": 10,
-                  "description": "Superset: do one set of each back-to-back, then rest 90 sec. ",
+                  "description": "Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=SEdqd1n0cvg"
                 },
                 {
@@ -490,20 +554,20 @@
                   "name": "Lying hamstring curl (machine)",
                   "sets": 3,
                   "reps": 12,
-                  "description": "Light-moderate only, slow and controlled. Stop if you feel the back of the knee (PCL)",
+                  "description": "Light-moderate, slow and controlled. Stop if you feel the back of the knee (PCL). Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=1Tq3QdYUuHs"
                 }
               ]
             },
             {
-              "name": "Superset B (hips + calves)",
+              "name": "4. Superset B (hips + calves)",
               "exercises": [
                 {
                   "id": "lb-4",
                   "name": "Lateral band walks",
                   "sets": 3,
                   "reps": 12,
-                  "description": "Superset: do one set of each back-to-back, then rest 90 sec. 12 steps each way. Rest 60 sec",
+                  "description": "12 steps each way. Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=PhNkkOieB-8"
                 },
                 {
@@ -511,45 +575,64 @@
                   "name": "Seated calf raise",
                   "sets": 3,
                   "reps": 15,
+                  "description": "Alternate: 1 set of each, rest 90s, repeat for all sets.",
                   "videoUrl": "https://www.youtube.com/watch?v=JbyjNymZOt0"
                 }
               ]
             },
             {
-              "name": "Grip",
+              "name": "5. Grip",
               "exercises": [
                 {
                   "id": "lb-7",
                   "name": "Supported dead hang (feet on box)",
                   "sets": 2,
                   "holdSeconds": 25,
-                  "description": "20-30 sec",
+                  "description": "25 sec. Use straps or keep feet on the box, stop if pinky burns. Rest 60s.",
                   "videoUrl": "https://www.youtube.com/watch?v=g0I7Jv3oqKw"
                 }
               ]
             },
             {
-              "name": "Balance",
+              "name": "6. Balance + core",
               "exercises": [
                 {
                   "id": "lb-bal",
                   "name": "Single-leg balance (bad leg first)",
                   "sets": 3,
                   "holdSeconds": 30,
-                  "description": "Soft knee, near a rail. Progress: eyes closed, then foam pad",
+                  "description": "Soft knee, near a rail. Progress: eyes closed, then foam pad. Rest 30s.",
                   "videoUrl": "https://www.youtube.com/watch?v=7SF7AYh2_Yw"
+                },
+                {
+                  "id": "lb-pallof",
+                  "name": "Pallof press",
+                  "sets": 3,
+                  "reps": 10,
+                  "description": "10 per side, brace and don't rotate. Rest 60s.",
+                  "videoUrl": "https://www.youtube.com/watch?v=n8ZZG9gElhs"
                 }
               ]
             },
             {
-              "name": "Cardio",
+              "name": "7. Cardio",
               "exercises": [
                 {
                   "id": "lb-8",
                   "name": "Stationary bike",
                   "minutes": 10,
-                  "description": "Easy flush",
+                  "description": "Easy flush.",
                   "videoUrl": "https://www.youtube.com/watch?v=EQuzN-2wmyE"
+                }
+              ]
+            },
+            {
+              "name": "Bad-day version (optional)",
+              "exercises": [
+                {
+                  "id": "lb-min",
+                  "name": "Minimum day",
+                  "description": "If low energy: do Warm-up + block 2 only and leave."
                 }
               ]
             }
