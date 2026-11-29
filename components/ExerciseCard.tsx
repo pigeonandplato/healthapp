@@ -40,7 +40,7 @@ export default function ExerciseCard({
   // Gym lifts + Chacha strength moves get weight/reps/sets logging.
   const isStrengthTrackingExercise =
     exercise.id.startsWith("gym-exercise") ||
-    ((exercise.id.startsWith("chacha-") || exercise.id.startsWith("strong-")) &&
+    ((exercise.id.startsWith("chacha-") || exercise.id.startsWith("strong-") || exercise.id.startsWith("lifecoach-")) &&
       !exercise.prescription.minutes);
   
   // Swipe gesture state

@@ -10,13 +10,14 @@ export enum Phase {
 }
 
 export type DayRotation = "A" | "B" | "C";
-export type ExtendedDayRotation = DayRotation | "D" | "E" | "F" | "G";
+// F/G = Sat/Sun for custom plans; H = Life Coach hotel/trip day.
+export type ExtendedDayRotation = DayRotation | "D" | "E" | "F" | "G" | "H";
 
 // 24-week program phases (6 months)
 export type ProgramPhase = "P1" | "P2" | "P3" | "P4" | "P5";
 
 // Program types available in the app
-export type ProgramType = "gym" | "adhd" | "custom" | "chacha" | "strong";
+export type ProgramType = "gym" | "adhd" | "custom" | "chacha" | "strong" | "lifecoach";
 
 // A single row of a user-imported custom program (from JSON).
 export type CustomProgramRow = {

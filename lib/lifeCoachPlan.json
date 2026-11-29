@@ -1,0 +1,911 @@
+{
+  "name": "Gilly Upper/Lower Shred v7 (45-min, ADHD-fun)",
+  "weeks": [
+    {
+      "week": 1,
+      "days": [
+        {
+          "day": "A - Upper 1 (45 min)",
+          "blocks": [
+            {
+              "name": "1. Warm-up (6 min)",
+              "exercises": [
+                {
+                  "id": "ua-cat",
+                  "name": "Cat-camel",
+                  "description": "Slow spine flow. No rest, go to the next move.",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=SZoC9aIa-gg"
+                },
+                {
+                  "id": "ua-bd",
+                  "name": "Bird dog",
+                  "description": "8 per side, hold 2-3 sec, hips level. Brace, no low-back sag (L4-L5). No rest, go to the next move.",
+                  "sets": 1,
+                  "reps": 8,
+                  "videoUrl": "https://www.youtube.com/watch?v=pd5FnfjhNRs"
+                },
+                {
+                  "id": "ua-pa",
+                  "name": "Band pull-aparts",
+                  "description": "Squeeze shoulder blades. Relaxed grip. No rest, start Circuit 1.",
+                  "sets": 1,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=fo3ogdhMFLo"
+                }
+              ]
+            },
+            {
+              "name": "2. Circuit 1 - chest + back + shoulders (12 min)",
+              "exercises": [
+                {
+                  "id": "ua-1",
+                  "name": "Incline dumbbell press",
+                  "description": "Stay in the DB/bench area. Do 1 set of each of the 3 moves, then set a 60s timer and repeat for 3 rounds. Beat last time's weight if form is clean.",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=6tW4LUaOxlE"
+                },
+                {
+                  "id": "ua-2",
+                  "name": "Chest-supported row",
+                  "description": "Chest on the bench (good for L4-L5). Relaxed grip or straps, stop if pinky burns. 1 set of each, set a 60s timer, 3 rounds.",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=ro2vfHfD0DQ"
+                },
+                {
+                  "id": "ua-5",
+                  "name": "Seated DB shoulder press",
+                  "description": "Back supported, brace. 1 set of each, set a 60s timer, 3 rounds.",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=t-hqRPjpaw8"
+                }
+              ]
+            },
+            {
+              "name": "3. Circuit 2 - chest + back + laterals (11 min)",
+              "exercises": [
+                {
+                  "id": "ua-3",
+                  "name": "Machine chest press",
+                  "description": "Machine area. Do 1 set of each of the 3 moves, then set a 60s timer and repeat for 3 rounds.",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=N7DjfGB8-xY"
+                },
+                {
+                  "id": "ua-4",
+                  "name": "Lat pulldown (neutral grip)",
+                  "description": "Neutral grip (pinky-friendlier). Relaxed grip or straps, stop if pinky burns. Don't hang on bent elbows between sets. 1 set of each, set a 60s timer, 3 rounds.",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=MfC1A3aZRro"
+                },
+                {
+                  "id": "ua-6",
+                  "name": "Lateral raise",
+                  "description": "Do a set in each of the 3 rounds (this is your rest). After round 3, do the 4th set, then go to Circuit 3.",
+                  "sets": 4,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=3VcKaXpzqRo"
+                }
+              ]
+            },
+            {
+              "name": "4. Circuit 3 - arms (8 min)",
+              "exercises": [
+                {
+                  "id": "ua-7",
+                  "name": "EZ-bar curl",
+                  "description": "Do 1 set of curl, then 1 set of pushdown (skip pushdown on the last curl). Set a 60s timer after each pair. 3 curl sets, 2 pushdown sets.",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=kwG2ipFRgfo"
+                },
+                {
+                  "id": "ua-8",
+                  "name": "Cable pushdown",
+                  "description": "First 2 rounds only. Relaxed grip, don't lean on the elbows. Set a 60s timer after each pair.",
+                  "sets": 2,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=2-LAMcpzODU"
+                }
+              ]
+            },
+            {
+              "name": "5. Finisher - farmer carry (8 min)",
+              "exercises": [
+                {
+                  "id": "ua-9",
+                  "name": "Farmer carry (moderate dumbbells)",
+                  "description": "Fun finisher: 3 walks of 35 sec, tall posture. Set a 60s timer between trips. Use straps or a loose hook grip, stop if pinky burns. Beat last time's weight or distance.",
+                  "sets": 3,
+                  "holdSeconds": 35,
+                  "videoUrl": "https://www.youtube.com/watch?v=lLAw6fUccKA"
+                }
+              ]
+            },
+            {
+              "name": "Minimum day (~18 min)",
+              "exercises": [
+                {
+                  "id": "ua-min",
+                  "name": "Minimum day",
+                  "description": "If low energy: do Warm-up + Circuit 1 only (~18 min) and leave. It counts. Never skip twice in a row."
+                }
+              ]
+            },
+            {
+              "name": "Win",
+              "exercises": [
+                {
+                  "id": "ua-win",
+                  "name": "Log it and check it off",
+                  "description": "Write today's weights, mark the streak (__ / 5), and check the day off. Reply with just the numbers in plan order."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "B - Lower 1, knee (45 min)",
+          "blocks": [
+            {
+              "name": "1. Warm-up (8 min)",
+              "exercises": [
+                {
+                  "id": "la-bw",
+                  "name": "Backward walking (treadmill)",
+                  "description": "Easy pace, no incline. Hold the rails if needed. Great for the knee.",
+                  "minutes": 5,
+                  "videoUrl": "https://www.youtube.com/watch?v=kQvm1_KQ2Jg"
+                },
+                {
+                  "id": "la-cat",
+                  "name": "Cat-camel",
+                  "description": "Part of a 3-min floor flow with bird dog and hip/ankle. Slow spine flow, no forcing.",
+                  "minutes": 1,
+                  "videoUrl": "https://www.youtube.com/watch?v=SZoC9aIa-gg"
+                },
+                {
+                  "id": "la-bd",
+                  "name": "Bird dog",
+                  "description": "8 per side, hold 2-3 sec, hips level. Brace (L4-L5). No rest, keep flowing.",
+                  "sets": 1,
+                  "reps": 8,
+                  "videoUrl": "https://www.youtube.com/watch?v=pd5FnfjhNRs"
+                },
+                {
+                  "id": "la-mob",
+                  "name": "Hip and ankle mobility",
+                  "description": "Finish the 3-min flow. Easy range, no forcing. Then start Circuit 1.",
+                  "minutes": 1,
+                  "videoUrl": "https://www.youtube.com/watch?v=WUKHM6-ekJM"
+                }
+              ]
+            },
+            {
+              "name": "2. Circuit 1 - knee strength (12 min)",
+              "exercises": [
+                {
+                  "id": "la-tke",
+                  "name": "Banded terminal knee extension",
+                  "description": "Start here: 2 sets, squeeze the quad to fully straighten. Then start the rounds.",
+                  "sets": 2,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=Z4eAZoKp7NA"
+                },
+                {
+                  "id": "la-iso",
+                  "name": "Spanish squat or wall sit (isometric)",
+                  "description": "Do 1 hold of 40s at the start of each of 3 rounds (this is part of the rest after, or before, leg press), then 1 extra 40s hold after round 3. Pain 0-3/10 is OK; stop if it goes above 3/10.",
+                  "sets": 4,
+                  "holdSeconds": 40,
+                  "videoUrl": "https://www.youtube.com/watch?v=jlszmnVFO_o"
+                },
+                {
+                  "id": "la-1",
+                  "name": "Leg press (short range)",
+                  "description": "3 rounds: Spanish squat 40s, then leg press 12. Knees stop at about 90 degrees, no deeper. Set a 60s timer after the press. Beat last time's weight if knees stay quiet.",
+                  "sets": 3,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=IZxyjW7MPJQ"
+                }
+              ]
+            },
+            {
+              "name": "3. Circuit 2 - step-up + leg extension (10 min)",
+              "exercises": [
+                {
+                  "id": "la-step",
+                  "name": "Low step-up (6-8 inch box)",
+                  "description": "Do 1 set of each, then set a 60s timer, 3 rounds. 10 per leg, 3-sec lowering. Knee tracks over 2nd toe. No deep flexion.",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=dQqApCGd5Ss"
+                },
+                {
+                  "id": "la-ext",
+                  "name": "Leg extension (from ~90 degrees to straight)",
+                  "description": "Start light. 2-sec squeeze at top, 3-sec lowering. Full lockout is OK. Stop if knee pain goes above 3/10. 1 set of each, set a 60s timer, 3 rounds.",
+                  "sets": 3,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=YyvSfVjQeL0"
+                }
+              ]
+            },
+            {
+              "name": "4. Circuit 3 - glutes + calves + core (9 min)",
+              "exercises": [
+                {
+                  "id": "la-gb",
+                  "name": "Floor glute bridge",
+                  "description": "3 rounds, no extra rest: glute bridge 12 (1-sec pause at top), calf raise 15, Pallof 10/side, then balance 30s bad leg then good leg. Then start the next round.",
+                  "sets": 3,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=wPM8icPu6H8"
+                },
+                {
+                  "id": "la-5",
+                  "name": "Standing calf raise",
+                  "description": "Inside the Circuit 3 rounds, right after glute bridges.",
+                  "sets": 3,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=-M4-G8p8fmc"
+                },
+                {
+                  "id": "la-pallof",
+                  "name": "Pallof press",
+                  "description": "10 per side, brace and don't rotate (L4-L5). Inside the Circuit 3 rounds.",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=n8ZZG9gElhs"
+                },
+                {
+                  "id": "la-bal",
+                  "name": "Single-leg balance (bad leg first)",
+                  "description": "Soft knee, near a rail. 30s bad leg then 30s good leg (this is your rest). Progress later: eyes closed, then foam pad.",
+                  "sets": 3,
+                  "holdSeconds": 30,
+                  "videoUrl": "https://www.youtube.com/watch?v=7SF7AYh2_Yw"
+                }
+              ]
+            },
+            {
+              "name": "5. Finisher - bike flush (6 min)",
+              "exercises": [
+                {
+                  "id": "la-6",
+                  "name": "Stationary bike",
+                  "description": "Easy flush for the knee. Fun finisher: put a song on and only ride until it ends (about 6 min).",
+                  "minutes": 6,
+                  "videoUrl": "https://www.youtube.com/watch?v=EQuzN-2wmyE"
+                }
+              ]
+            },
+            {
+              "name": "Minimum day (~20 min)",
+              "exercises": [
+                {
+                  "id": "la-min",
+                  "name": "Minimum day",
+                  "description": "If low energy: do Warm-up + Circuit 1 only (~20 min) and leave. It counts. Never skip twice in a row."
+                }
+              ]
+            },
+            {
+              "name": "Win",
+              "exercises": [
+                {
+                  "id": "la-win",
+                  "name": "Log it and check it off",
+                  "description": "Write today's weights, mark the streak (__ / 5), and check the day off. Reply with just the numbers in plan order."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "C - Cardio + core (45 min)",
+          "blocks": [
+            {
+              "name": "1. Warm-up (5 min)",
+              "exercises": [
+                {
+                  "id": "cc-2",
+                  "name": "Cat-camel",
+                  "description": "Slow spine flow. Then get on the bike or elliptical for 3 min easy.",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=SZoC9aIa-gg"
+                },
+                {
+                  "id": "cc-wu",
+                  "name": "Easy spin",
+                  "description": "3 min easy talking pace to finish the warm-up, then start intervals. No rest.",
+                  "minutes": 3,
+                  "videoUrl": "https://www.youtube.com/watch?v=B06008plfVk"
+                }
+              ]
+            },
+            {
+              "name": "2. Circuit 1 - cardio intervals (28 min)",
+              "exercises": [
+                {
+                  "id": "cc-1",
+                  "name": "Bike or elliptical",
+                  "description": "Set a 2-min timer. Alternate 2 min hard / 2 min easy for 28 min (7 rounds). Watch a show only on the bike. Talking pace is fine if hard feels like too much.",
+                  "minutes": 28,
+                  "videoUrl": "https://www.youtube.com/watch?v=B06008plfVk"
+                }
+              ]
+            },
+            {
+              "name": "3. Circuit 2 - dead bug (5 min)",
+              "exercises": [
+                {
+                  "id": "cc-3",
+                  "name": "Dead bug",
+                  "description": "10 per side, low back pressed to the floor (L4-L5). Set a 45s timer between sets.",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=g_BYB0R-4Ws"
+                }
+              ]
+            },
+            {
+              "name": "4. Circuit 3 - bird dog (4 min)",
+              "exercises": [
+                {
+                  "id": "cc-4",
+                  "name": "Bird dog",
+                  "description": "10 per side, hold 2-3 sec, hips level. Brace. Set a 45s timer between sets.",
+                  "sets": 2,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=pd5FnfjhNRs"
+                }
+              ]
+            },
+            {
+              "name": "5. Finisher - side plank (3 min)",
+              "exercises": [
+                {
+                  "id": "cc-5",
+                  "name": "Side plank",
+                  "description": "Fun finisher: 30 sec each side, 3 rounds. Don't rest on the elbow between sides if the pinky or funny-bone area is cranky; use a fist or come down fully. Short breath, then the other side.",
+                  "sets": 3,
+                  "holdSeconds": 30,
+                  "videoUrl": "https://www.youtube.com/watch?v=iNbH7_edNI8"
+                }
+              ]
+            },
+            {
+              "name": "Minimum day (~20 min)",
+              "exercises": [
+                {
+                  "id": "cc-min",
+                  "name": "Minimum day",
+                  "description": "If low energy: do Warm-up + 15 min of the intervals (~20 min total) and leave. It counts. Never skip twice in a row."
+                }
+              ]
+            },
+            {
+              "name": "Win",
+              "exercises": [
+                {
+                  "id": "cc-win",
+                  "name": "Log it and check it off",
+                  "description": "Write minutes done, mark the streak (__ / 5), and check the day off."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "D - Upper 2 (42 min)",
+          "blocks": [
+            {
+              "name": "1. Warm-up (6 min)",
+              "exercises": [
+                {
+                  "id": "ub-cat",
+                  "name": "Cat-camel",
+                  "description": "Slow spine flow. No rest, go to the next move.",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=SZoC9aIa-gg"
+                },
+                {
+                  "id": "ub-bd",
+                  "name": "Bird dog",
+                  "description": "8 per side, hold 2-3 sec, hips level. Brace (L4-L5). No rest, go to the next move.",
+                  "sets": 1,
+                  "reps": 8,
+                  "videoUrl": "https://www.youtube.com/watch?v=pd5FnfjhNRs"
+                },
+                {
+                  "id": "ub-pa",
+                  "name": "Band pull-aparts",
+                  "description": "Squeeze shoulder blades. Relaxed grip. No rest, start Circuit 1.",
+                  "sets": 1,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=fo3ogdhMFLo"
+                }
+              ]
+            },
+            {
+              "name": "2. Circuit 1 - chest + back (12 min)",
+              "exercises": [
+                {
+                  "id": "ub-1",
+                  "name": "Flat dumbbell or machine chest press",
+                  "description": "Stay in one area (DB bench or chest machine). Do 1 set of each, then set a 60s timer, 3 rounds. Beat last time's weight if form is clean. Prefer back-supported if using a machine.",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=VmB1G1K7v94"
+                },
+                {
+                  "id": "ub-2",
+                  "name": "One-arm dumbbell row (bench-supported)",
+                  "description": "10 per arm, torso supported on the bench (good for L4-L5). Relaxed grip or straps, stop if pinky burns. 1 set of each, set a 60s timer, 3 rounds.",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=pYcpY20QaE8"
+                }
+              ]
+            },
+            {
+              "name": "3. Circuit 2 - back + chest + face pulls (11 min)",
+              "exercises": [
+                {
+                  "id": "ub-3",
+                  "name": "Lat pulldown (shoulder-width grip)",
+                  "description": "Cable station. Do 1 set of each of the 3 moves, then set a 60s timer, 3 rounds. Relaxed grip or straps, stop if pinky burns. Don't hang on bent elbows between sets.",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=CAwf7n6Luuc"
+                },
+                {
+                  "id": "ub-4",
+                  "name": "Cable chest fly",
+                  "description": "1 set of each, set a 60s timer, 3 rounds.",
+                  "sets": 3,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=Iwe6AmxVf7o"
+                },
+                {
+                  "id": "ub-6",
+                  "name": "Face pull",
+                  "description": "Inside the Circuit 2 rounds, after the fly. Relaxed grip, stop if pinky burns.",
+                  "sets": 3,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=V8dZ3pyiCBo"
+                }
+              ]
+            },
+            {
+              "name": "4. Circuit 3 - laterals + hammer curls (8 min)",
+              "exercises": [
+                {
+                  "id": "ub-5",
+                  "name": "Lateral raise",
+                  "description": "Same DBs. Do laterals, then hammer curls, then set a 60s timer. Repeat. After the 3rd hammer set, do the 4th lateral set and go to the finisher.",
+                  "sets": 4,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=3VcKaXpzqRo"
+                },
+                {
+                  "id": "ub-7",
+                  "name": "Hammer curl",
+                  "description": "Neutral grip (pinky-friendlier). 3 sets, inside the Circuit 3 rounds with laterals.",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=zC3nLlEvin4"
+                }
+              ]
+            },
+            {
+              "name": "5. Finisher - rope extensions (5 min)",
+              "exercises": [
+                {
+                  "id": "ub-8",
+                  "name": "Overhead rope extension (light)",
+                  "description": "Fun pump finisher: 2 light sets of 12, 60s timer between. Brace, don't arch the low back. Beat last time's reps or weight if the elbows feel good. Then you're done.",
+                  "sets": 2,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=l4i7iDLiMXs"
+                }
+              ]
+            },
+            {
+              "name": "Minimum day (~18 min)",
+              "exercises": [
+                {
+                  "id": "ub-min",
+                  "name": "Minimum day",
+                  "description": "If low energy: do Warm-up + Circuit 1 only (~18 min) and leave. It counts. Never skip twice in a row."
+                }
+              ]
+            },
+            {
+              "name": "Win",
+              "exercises": [
+                {
+                  "id": "ub-win",
+                  "name": "Log it and check it off",
+                  "description": "Write today's weights, mark the streak (__ / 5), and check the day off. Reply with just the numbers in plan order."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "E - Lower 2 (45 min)",
+          "blocks": [
+            {
+              "name": "1. Warm-up (8 min)",
+              "exercises": [
+                {
+                  "id": "lb-bw",
+                  "name": "Backward walking (treadmill)",
+                  "description": "Easy pace, no incline. Hold the rails if needed. Great for the knee.",
+                  "minutes": 5,
+                  "videoUrl": "https://www.youtube.com/watch?v=kQvm1_KQ2Jg"
+                },
+                {
+                  "id": "lb-cat",
+                  "name": "Cat-camel",
+                  "description": "Part of a 3-min floor flow with bird dog and hip/ankle. Slow spine flow, no forcing.",
+                  "minutes": 1,
+                  "videoUrl": "https://www.youtube.com/watch?v=SZoC9aIa-gg"
+                },
+                {
+                  "id": "lb-bd",
+                  "name": "Bird dog",
+                  "description": "8 per side, hold 2-3 sec, hips level. Brace (L4-L5). No rest, keep flowing.",
+                  "sets": 1,
+                  "reps": 8,
+                  "videoUrl": "https://www.youtube.com/watch?v=pd5FnfjhNRs"
+                },
+                {
+                  "id": "lb-mob",
+                  "name": "Hip and ankle mobility",
+                  "description": "Finish the 3-min flow. Easy range, no forcing. Then start Circuit 1.",
+                  "minutes": 1,
+                  "videoUrl": "https://www.youtube.com/watch?v=WUKHM6-ekJM"
+                }
+              ]
+            },
+            {
+              "name": "2. Circuit 1 - squat + step-down (11 min)",
+              "exercises": [
+                {
+                  "id": "lb-tke",
+                  "name": "Banded terminal knee extension",
+                  "description": "Start here: 2 sets, squeeze the quad to fully straighten. Then start the rounds.",
+                  "sets": 2,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=Z4eAZoKp7NA"
+                },
+                {
+                  "id": "lb-1",
+                  "name": "Box squat (goblet)",
+                  "description": "Box at knee height or higher, never below 90 degrees. Knees track over toes, no caving in. Brace (L4-L5). Do squat, then step-down on the first 2 rounds only. Set a 60s timer after each round. Beat last time's weight if knees stay quiet.",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=7uSuVN1rjKo"
+                },
+                {
+                  "id": "lb-sd",
+                  "name": "Slow step-down (4-6 inch box)",
+                  "description": "8 per leg, 3-4 sec lowering, light heel tap. Rounds 1 and 2 only. Pain 0-3/10 is OK; stop if it goes above 3/10.",
+                  "sets": 2,
+                  "reps": 8,
+                  "videoUrl": "https://www.youtube.com/watch?v=dQqApCGd5Ss"
+                }
+              ]
+            },
+            {
+              "name": "3. Circuit 2 - glutes + hamstrings (9 min)",
+              "exercises": [
+                {
+                  "id": "lb-2",
+                  "name": "Hip thrust",
+                  "description": "Do 1 set of each, then set a 60s timer, 3 rounds. Beat last time's weight if the back stays quiet. Don't turn this into a heavy spinal load; keep ribs down.",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=SEdqd1n0cvg"
+                },
+                {
+                  "id": "lb-3",
+                  "name": "Lying hamstring curl (machine)",
+                  "description": "Light-moderate, slow and controlled. Stop if you feel the back of the knee (PCL). 1 set of each, set a 60s timer, 3 rounds.",
+                  "sets": 3,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=1Tq3QdYUuHs"
+                }
+              ]
+            },
+            {
+              "name": "4. Circuit 3 - hips + calves + core (9 min)",
+              "exercises": [
+                {
+                  "id": "lb-4",
+                  "name": "Lateral band walks",
+                  "description": "3 rounds, no extra rest: band walks 12 steps each way, seated calf 15, Pallof 10/side, then balance 30s bad leg then good leg. Then start the next round.",
+                  "sets": 3,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=PhNkkOieB-8"
+                },
+                {
+                  "id": "lb-5",
+                  "name": "Seated calf raise",
+                  "description": "Inside the Circuit 3 rounds, after band walks.",
+                  "sets": 3,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=JbyjNymZOt0"
+                },
+                {
+                  "id": "lb-pallof",
+                  "name": "Pallof press",
+                  "description": "10 per side, brace and don't rotate (L4-L5). Inside the Circuit 3 rounds.",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=n8ZZG9gElhs"
+                },
+                {
+                  "id": "lb-bal",
+                  "name": "Single-leg balance (bad leg first)",
+                  "description": "Soft knee, near a rail. 30s bad leg then 30s good leg (this is your rest). Progress later: eyes closed, then foam pad.",
+                  "sets": 3,
+                  "holdSeconds": 30,
+                  "videoUrl": "https://www.youtube.com/watch?v=7SF7AYh2_Yw"
+                }
+              ]
+            },
+            {
+              "name": "5. Finisher - hang + bike (8 min)",
+              "exercises": [
+                {
+                  "id": "lb-7",
+                  "name": "Supported dead hang (feet on box)",
+                  "description": "2 holds of 25 sec, feet on the box. Use straps or keep feet down, stop if pinky burns. Set a 60s timer between holds. Then get on the bike.",
+                  "sets": 2,
+                  "holdSeconds": 25,
+                  "videoUrl": "https://www.youtube.com/watch?v=g0I7Jv3oqKw"
+                },
+                {
+                  "id": "lb-8",
+                  "name": "Stationary bike",
+                  "description": "Easy flush, about 6 min. Fun finisher: one song, then you're done.",
+                  "minutes": 6,
+                  "videoUrl": "https://www.youtube.com/watch?v=EQuzN-2wmyE"
+                }
+              ]
+            },
+            {
+              "name": "Minimum day (~19 min)",
+              "exercises": [
+                {
+                  "id": "lb-min",
+                  "name": "Minimum day",
+                  "description": "If low energy: do Warm-up + Circuit 1 only (~19 min) and leave. It counts. Never skip twice in a row."
+                }
+              ]
+            },
+            {
+              "name": "Win",
+              "exercises": [
+                {
+                  "id": "lb-win",
+                  "name": "Log it and check it off",
+                  "description": "Write today's weights, mark the streak (__ / 5), and check the day off. Reply with just the numbers in plan order."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "F - Weekly fun accessory (optional, 3 min)",
+          "blocks": [
+            {
+              "name": "Pick ONE at the start of the week. Only do it if you finish a gym day 3+ min early. Stay inside 45 min.",
+              "exercises": [
+                {
+                  "id": "fun-fp",
+                  "name": "Option 1: Extra face pulls",
+                  "description": "Relaxed grip, stop if pinky burns. Pick this one for the whole week.",
+                  "sets": 2,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=V8dZ3pyiCBo"
+                },
+                {
+                  "id": "fun-pa",
+                  "name": "Option 2: Extra band pull-aparts",
+                  "description": "Squeeze shoulder blades. Relaxed grip. Pick this one for the whole week.",
+                  "sets": 2,
+                  "reps": 20,
+                  "videoUrl": "https://www.youtube.com/watch?v=fo3ogdhMFLo"
+                },
+                {
+                  "id": "fun-bw",
+                  "name": "Option 3: Extra backward walking",
+                  "description": "Easy, no incline. Pick this one for the whole week.",
+                  "minutes": 3,
+                  "videoUrl": "https://www.youtube.com/watch?v=kQvm1_KQ2Jg"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "H - Hotel / India trip (20 min)",
+          "blocks": [
+            {
+              "name": "1. Warm-up (5 min)",
+              "exercises": [
+                {
+                  "id": "h-cat",
+                  "name": "Cat-camel",
+                  "description": "Slow spine flow. No rest, keep flowing. Pack a light band for this trip day.",
+                  "minutes": 1,
+                  "videoUrl": "https://www.youtube.com/watch?v=SZoC9aIa-gg"
+                },
+                {
+                  "id": "h-bd",
+                  "name": "Bird dog",
+                  "description": "8 per side, hold 2-3 sec, hips level. Brace (L4-L5).",
+                  "sets": 1,
+                  "reps": 8,
+                  "videoUrl": "https://www.youtube.com/watch?v=pd5FnfjhNRs"
+                },
+                {
+                  "id": "h-mob",
+                  "name": "Hip and ankle mobility",
+                  "description": "Easy range, no forcing.",
+                  "minutes": 1,
+                  "videoUrl": "https://www.youtube.com/watch?v=WUKHM6-ekJM"
+                },
+                {
+                  "id": "h-pa",
+                  "name": "Band pull-aparts",
+                  "description": "Squeeze shoulder blades. Relaxed grip. No rest, start Circuit 1.",
+                  "sets": 1,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=fo3ogdhMFLo"
+                }
+              ]
+            },
+            {
+              "name": "2. Circuit 1 - knees + hips (6 min)",
+              "exercises": [
+                {
+                  "id": "h-iso",
+                  "name": "Spanish squat or wall sit (isometric)",
+                  "description": "3 rounds: 30s wall sit or Spanish squat, 15 TKEs, 12 glute bridges. Pain 0-3/10 is OK; stop if above 3/10. Set a 30s timer only if you need a breath.",
+                  "sets": 3,
+                  "holdSeconds": 30,
+                  "videoUrl": "https://www.youtube.com/watch?v=jlszmnVFO_o"
+                },
+                {
+                  "id": "h-tke",
+                  "name": "Banded terminal knee extension",
+                  "description": "Band behind the knee, squeeze the quad straight. Inside the Circuit 1 rounds. If no band, stand and slowly straighten the knee 15 times.",
+                  "sets": 3,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=Z4eAZoKp7NA"
+                },
+                {
+                  "id": "h-gb",
+                  "name": "Floor glute bridge",
+                  "description": "1-sec pause at the top. Inside the Circuit 1 rounds.",
+                  "sets": 3,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=wPM8icPu6H8"
+                }
+              ]
+            },
+            {
+              "name": "3. Circuit 2 - band upper (5 min)",
+              "exercises": [
+                {
+                  "id": "h-row",
+                  "name": "Band row",
+                  "description": "3 rounds: band row 12, band pull-aparts or band laterals 15, then Pallof 10/side. Relaxed grip, stop if pinky burns. Set a 30s timer after each round.",
+                  "sets": 3,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=ro2vfHfD0DQ"
+                },
+                {
+                  "id": "h-lat",
+                  "name": "Band pull-aparts or band lateral raise",
+                  "description": "Inside the Circuit 2 rounds. Relaxed grip.",
+                  "sets": 3,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=fo3ogdhMFLo"
+                },
+                {
+                  "id": "h-pallof",
+                  "name": "Band Pallof press",
+                  "description": "10 per side, brace and don't rotate (L4-L5). Inside the Circuit 2 rounds.",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=n8ZZG9gElhs"
+                }
+              ]
+            },
+            {
+              "name": "4. Circuit 3 - core (2 min)",
+              "exercises": [
+                {
+                  "id": "h-dbug",
+                  "name": "Dead bug",
+                  "description": "8 per side, low back on the floor. Then go to the finisher.",
+                  "sets": 2,
+                  "reps": 8,
+                  "videoUrl": "https://www.youtube.com/watch?v=g_BYB0R-4Ws"
+                }
+              ]
+            },
+            {
+              "name": "5. Finisher - balance + calves + walk (2 min)",
+              "exercises": [
+                {
+                  "id": "h-bal",
+                  "name": "Single-leg balance (bad leg first)",
+                  "description": "Soft knee, near a wall or bed. 20s bad leg, 20s good leg.",
+                  "sets": 2,
+                  "holdSeconds": 20,
+                  "videoUrl": "https://www.youtube.com/watch?v=7SF7AYh2_Yw"
+                },
+                {
+                  "id": "h-calf",
+                  "name": "Standing calf raise",
+                  "description": "Hold the wall or a chair.",
+                  "sets": 2,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=-M4-G8p8fmc"
+                },
+                {
+                  "id": "h-splank",
+                  "name": "Side plank",
+                  "description": "20 sec each side. Don't rest on the elbow if the pinky is cranky; use a fist or come down fully.",
+                  "sets": 2,
+                  "holdSeconds": 20,
+                  "videoUrl": "https://www.youtube.com/watch?v=iNbH7_edNI8"
+                },
+                {
+                  "id": "h-bw",
+                  "name": "Backward walking (hallway)",
+                  "description": "Optional if you have hallway space and 2 min left: easy pace, hold the wall if needed. Skip if the 20 min is already up.",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=kQvm1_KQ2Jg"
+                }
+              ]
+            },
+            {
+              "name": "Minimum day (~11 min)",
+              "exercises": [
+                {
+                  "id": "h-min",
+                  "name": "Minimum day",
+                  "description": "If low energy: do Warm-up + Circuit 1 only (~11 min) and leave. It counts. Never skip twice in a row. During the Dec 3-20 trip, aim for 4 hotel days a week so the streak stays alive."
+                }
+              ]
+            },
+            {
+              "name": "Win",
+              "exercises": [
+                {
+                  "id": "h-win",
+                  "name": "Log it and check it off",
+                  "description": "Mark the trip streak (__ / 4 this week) and check the day off."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
