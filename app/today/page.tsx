@@ -182,10 +182,10 @@ function TodayPageContent() {
           setIsRestDay(!gymInfo.isGymDay);
           selectedWorkout = await getGymWorkoutByDate(loadId);
         } else if (currentProgram === "custom") {
-          const gymInfo = getGymDayForDate(loadId);
-          if (cancelled) return;
-          setIsRestDay(!gymInfo.isGymDay);
           selectedWorkout = await getCustomWorkoutByDate(loadId);
+          if (cancelled) return;
+          // Custom plans can train any mix of days; no workout means rest.
+          setIsRestDay(!selectedWorkout);
         } else if (currentProgram === "chacha") {
           const chachaInfo = getChachaDayForDate(loadId);
           if (cancelled) return;

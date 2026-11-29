@@ -10,7 +10,8 @@ export enum Phase {
 }
 
 export type DayRotation = "A" | "B" | "C";
-export type ExtendedDayRotation = DayRotation | "D" | "E" | "H"; // H = Life Coach hotel/trip day
+// F/G = Sat/Sun for custom plans; H = Life Coach hotel/trip day.
+export type ExtendedDayRotation = DayRotation | "D" | "E" | "F" | "G" | "H";
 
 // 24-week program phases (6 months)
 export type ProgramPhase = "P1" | "P2" | "P3" | "P4" | "P5";
@@ -21,7 +22,9 @@ export type ProgramType = "gym" | "adhd" | "custom" | "chacha" | "strong" | "lif
 // A single row of a user-imported custom program (from JSON).
 export type CustomProgramRow = {
   week: number;
-  day: string; // A, B, or C
+  day: string; // A–G (A = Monday … G = Sunday)
+  /** Optional day title from the import, e.g. "Upper 1" from "A - Upper 1". */
+  dayLabel?: string;
   blockName: string;
   exerciseId: string;
   exerciseName: string;
@@ -40,6 +43,17 @@ export type ProgramInfo = {
   name: string;
   description: string;
   icon: string;
+  /** Set only for type "custom": which saved custom plan this card represents. */
+  customPlanId?: string;
+};
+
+/** One user-created plan. Users can keep several; one is active at a time. */
+export type CustomPlan = {
+  id: string;
+  name: string;
+  rows: CustomProgramRow[];
+  startDate: string; // YYYY-MM-DD, week 1 starts here
+  createdAt: string; // ISO timestamp
 };
 
 export type ProgramMeta = {

@@ -10,7 +10,7 @@ import {
 } from "@/lib/customProgramJson";
 
 interface CustomProgramImportProps {
-  onImported?: () => void;
+  onImported?: () => void | Promise<void>;
 }
 
 export default function CustomProgramImport({ onImported }: CustomProgramImportProps) {
@@ -118,7 +118,7 @@ export default function CustomProgramImport({ onImported }: CustomProgramImportP
       setProgramName(undefined);
       if (fileInputRef.current) fileInputRef.current.value = "";
 
-      onImported?.();
+      await onImported?.();
       setTimeout(() => setSuccess(false), 5000);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Failed to import program");
@@ -208,7 +208,7 @@ export default function CustomProgramImport({ onImported }: CustomProgramImportP
 
       {success && (
         <div className="bg-[#3E7E57]/10 dark:bg-[#3E7E57]/20 text-[#3E7E57] dark:text-[#9DC1A5] px-4 py-3 rounded-xl text-sm border border-[#3E7E57]/20 dark:border-[#3E7E57]/30">
-          Imported and set as your active program! Runs Mon / Wed / Fri (A / B / C). Head to Today to start.
+          Added as a new plan and set active! Your other plans are still on the Programs screen. Week 1 starts today.
         </div>
       )}
 
@@ -268,7 +268,7 @@ export default function CustomProgramImport({ onImported }: CustomProgramImportP
             disabled={parsing}
             className="w-full bg-[#79A98C] hover:bg-[#5E8C6E] text-white font-semibold py-3 rounded-xl transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {parsing ? "Importing…" : "Import program"}
+            {parsing ? "Creating…" : "Create plan"}
           </button>
         </div>
       )}
