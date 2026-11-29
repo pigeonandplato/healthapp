@@ -23,7 +23,7 @@ export default function ArchivedProgramsPage() {
   }, []);
 
   const handleRestore = async (program: ProgramInfo) => {
-    await unarchiveProgram(program.type);
+    await unarchiveProgram(program);
     setMessage(`${program.name} is back on your Programs list.`);
     await load();
   };

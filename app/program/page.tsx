@@ -5,7 +5,6 @@ import Link from "next/link";
 import type { ProgramType, ProgramInfo } from "@/lib/types";
 import {
   getActiveProgram,
-  setActiveProgram,
   getAvailablePrograms,
   getArchivedPrograms,
   archiveProgram,
@@ -20,9 +19,16 @@ import {
   getCustomProgramStartDate,
   setCustomProgramStartDate,
   getCustomProgramName,
+  getCustomProgram,
+  describeCustomSchedule,
+  getActiveCustomPlanId,
+  isProgramActive,
+  selectProgram,
+  deleteCustomPlan,
 } from "@/lib/db";
 import ProgramStartDateControl from "@/components/ProgramStartDateControl";
 import ProgramListCard from "@/components/ProgramListCard";
+import CustomProgramImport from "@/components/CustomProgramImport";
 
 export default function ProgramPage() {
   const [loading, setLoading] = useState(true);
@@ -30,19 +36,27 @@ export default function ProgramPage() {
   const [programs, setPrograms] = useState<ProgramInfo[]>([]);
   const [archivedCount, setArchivedCount] = useState(0);
   const [customName, setCustomName] = useState("My Custom Program");
+  const [customSchedule, setCustomSchedule] = useState("Mon / Wed / Fri");
+  const [activeCustomId, setActiveCustomId] = useState<string | null>(null);
+  const [showCreate, setShowCreate] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const loadPrograms = async () => {
-    const [currentProgram, available, archived, cName] = await Promise.all([
-      getActiveProgram(),
+    // Resolve the active program first: it may switch away from an archived plan.
+    const currentProgram = await getActiveProgram();
+    const [available, archived, cName, customRows, customId] = await Promise.all([
       getAvailablePrograms(),
       getArchivedPrograms(),
       getCustomProgramName(),
+      getCustomProgram(),
+      getActiveCustomPlanId(),
     ]);
     setActiveProgramState(currentProgram);
     setPrograms(available);
     setArchivedCount(archived.length);
     setCustomName(cName);
+    setActiveCustomId(customId);
+    if (customRows) setCustomSchedule(describeCustomSchedule(customRows));
   };
 
   useEffect(() => {
@@ -54,9 +68,11 @@ export default function ProgramPage() {
     load();
   }, []);
 
-  const handleProgramSwitch = async (programType: ProgramType) => {
-    setActiveProgramState(programType);
-    await setActiveProgram(programType);
+  const handleProgramSwitch = async (program: ProgramInfo) => {
+    setActiveProgramState(program.type);
+    if (program.customPlanId) setActiveCustomId(program.customPlanId);
+    await selectProgram(program);
+    await loadPrograms();
   };
 
   const handleArchive = async (program: ProgramInfo) => {
@@ -66,12 +82,22 @@ export default function ProgramPage() {
     );
     if (!confirmed) return;
 
-    const result = await archiveProgram(program.type);
+    const result = await archiveProgram(program);
     if (!result.ok) {
       setError(result.error ?? "Could not archive that program.");
       return;
     }
 
+    await loadPrograms();
+  };
+
+  const handleDeleteCustom = async () => {
+    if (!activeCustomId) return;
+    const confirmed = window.confirm(
+      `Delete "${customName}" permanently?\n\nThis removes the plan itself and can't be undone. Export it from Settings first if you want a copy. (Use Archive instead to just hide it.)`
+    );
+    if (!confirmed) return;
+    await deleteCustomPlan(activeCustomId);
     await loadPrograms();
   };
 
@@ -114,8 +140,8 @@ export default function ProgramPage() {
               <ProgramListCard
                 key={prog.id}
                 program={prog}
-                isActive={prog.type === activeProgram}
-                onSelect={() => handleProgramSwitch(prog.type)}
+                isActive={isProgramActive(prog, activeProgram, activeCustomId)}
+                onSelect={() => handleProgramSwitch(prog)}
                 action={{
                   label: "Archive",
                   variant: "archive",
@@ -126,23 +152,53 @@ export default function ProgramPage() {
           </div>
         </div>
 
-        {/* Create Custom Program */}
-        <div className="mb-8 bg-gradient-to-br from-[#79A98C]/10 to-[#9DC1A5]/10 dark:from-[#79A98C]/20 dark:to-[#9DC1A5]/20 rounded-2xl p-6 border-2 border-dashed border-[#79A98C]/40 dark:border-[#79A98C]/60">
+        {/* Create New Plan */}
+        <div
+          id="create-plan"
+          className="mb-8 bg-gradient-to-br from-[#79A98C]/10 to-[#9DC1A5]/10 dark:from-[#79A98C]/20 dark:to-[#9DC1A5]/20 rounded-2xl p-6 border-2 border-dashed border-[#79A98C]/40 dark:border-[#79A98C]/60"
+        >
           <div className="flex items-start gap-4">
             <div className="text-3xl flex-shrink-0">🛠️</div>
             <div className="flex-1 min-w-0">
               <h3 className="text-lg font-bold text-[#1B1714] dark:text-white mb-2">
-                Create Custom Program
+                Create a New Plan
               </h3>
               <p className="text-sm text-[#8A7F78] mb-4">
-                Build your own program from scratch. Describe it to Claude or ChatGPT, get JSON, import here.
+                Upload a plan .json file or paste JSON. Each import becomes its own plan; your other plans stay. Days use
+                A–G (A = Monday … G = Sunday); labels like &quot;A - Upper 1&quot; work too.
               </p>
-              <Link
-                href="/settings#generate-with-ai"
-                className="inline-block bg-[#79A98C] hover:bg-[#5E8C6E] text-white font-semibold px-4 py-2 rounded-lg transition-all active:scale-95"
-              >
-                Go to Generate with AI →
-              </Link>
+              {!showCreate ? (
+                <button
+                  type="button"
+                  onClick={() => setShowCreate(true)}
+                  className="inline-block bg-[#79A98C] hover:bg-[#5E8C6E] text-white font-semibold px-4 py-2 rounded-lg transition-all active:scale-95"
+                  data-testid="button-create-plan"
+                >
+                  + Create new plan
+                </button>
+              ) : (
+                <div className="space-y-4">
+                  <CustomProgramImport
+                    onImported={async () => {
+                      await loadPrograms();
+                      setShowCreate(false);
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCreate(false)}
+                    className="text-sm text-[#8A7F78] underline-offset-2 hover:underline"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              )}
+              <p className="text-xs text-[#8A7F78] mt-4">
+                No JSON yet?{" "}
+                <Link href="/settings#generate-with-ai" className="underline">
+                  Generate one with AI →
+                </Link>
+              </p>
             </div>
           </div>
         </div>
@@ -356,17 +412,27 @@ export default function ProgramPage() {
             <div className="bg-white dark:bg-[#2C2622] rounded-2xl  p-6">
               <h2 className="text-2xl font-bold text-[#1B1714] dark:text-white mb-4">🗂️ {customName}</h2>
               <p className="text-[#8A7F78] dark:text-[#8A7F78] mb-4">
-                Your imported program. Workouts run on <strong>Monday (A)</strong>, <strong>Wednesday (B)</strong> and{" "}
-                <strong>Friday (C)</strong>, advancing one week at a time. Weeks loop at the final week so you always have something to do.
+                Your imported program. Workouts run on <strong>{customSchedule}</strong>, advancing one week at a
+                time. After the final week it holds there so you always have something to do.
               </p>
               <div className="bg-[#79A98C]/10 dark:bg-[#79A98C]/15 rounded-xl p-4 mb-4 border border-[#79A98C]/20 dark:border-[#79A98C]/30 text-sm text-[#79A98C] dark:text-[#9DC1A5]">
-                Want to edit it? Re-import updated JSON from <strong>Settings → Import Custom Program</strong>. The new file replaces this one.
+                Want a changed version? Use <strong>Create a New Plan</strong> above with updated JSON. It&apos;s added as
+                a separate plan, so you can switch back anytime.
               </div>
               <ProgramStartDateControl
+                key={activeCustomId ?? "custom"}
                 title="When did you start this program?"
                 getStartDate={getCustomProgramStartDate}
                 setStartDate={setCustomProgramStartDate}
               />
+              <button
+                type="button"
+                onClick={handleDeleteCustom}
+                className="mt-4 text-sm text-[#B4533C] hover:underline underline-offset-2"
+                data-testid="button-delete-plan"
+              >
+                Delete this plan
+              </button>
             </div>
           </div>
         )}

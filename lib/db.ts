@@ -8,8 +8,9 @@ import {
   ProgramMeta,
   ProgramType,
   ProgramInfo,
-  DayRotation,
+  ExtendedDayRotation,
   CustomProgramRow,
+  CustomPlan,
   Phase,
 } from "./types";
 import { allExercises } from "./seedData";
@@ -491,20 +492,19 @@ export async function getActiveProgram(): Promise<ProgramType> {
     resolved = "adhd";
   }
 
-  // If the active program was archived, fall back to the first visible one.
-  const archived = await getArchivedProgramTypes();
-  if (archived.includes(resolved)) {
-    const available = await getAvailablePrograms();
-    const fallback = available[0]?.type ?? "adhd";
-    if (fallback !== resolved) {
-      await saveSetting(ACTIVE_PROGRAM_KEY, fallback);
-    }
-    return fallback;
-  }
-
-  // Custom was archived or removed — same fallback.
+  // Custom was removed — fall back.
   if (resolved === "custom" && !(await hasCustomProgram())) {
     resolved = "adhd";
+  }
+
+  // If the active program (or active custom plan) was archived, fall back to the first visible one.
+  const available = await getAvailablePrograms();
+  const activeCustomId = resolved === "custom" ? await getActiveCustomPlanId() : null;
+  if (!available.some((p) => isProgramActive(p, resolved, activeCustomId))) {
+    const fallback = available[0];
+    if (!fallback) return resolved;
+    await selectProgram(fallback);
+    return fallback.type;
   }
 
   return resolved;
@@ -752,42 +752,135 @@ export async function getAdhdWorkoutByDate(date: string): Promise<WorkoutDay> {
 // ============================================
 // CUSTOM PROGRAM - User-imported (JSON)
 // ============================================
+/** Id of the original single custom plan (migrated into the plan list). */
 export const CUSTOM_PROGRAM_ID = "custom-program-v1";
+const CUSTOM_PLANS_KEY = "custom_plans";
+const ACTIVE_CUSTOM_PLAN_KEY = "active_custom_plan_id";
 
-export async function getCustomProgram(): Promise<CustomProgramRow[] | null> {
-  const rows = await getSetting(CUSTOM_PROGRAM_KEY);
-  if (!Array.isArray(rows) || rows.length === 0) return null;
-  return rows as CustomProgramRow[];
+function isCustomPlan(p: unknown): p is CustomPlan {
+  return (
+    !!p &&
+    typeof p === "object" &&
+    typeof (p as CustomPlan).id === "string" &&
+    Array.isArray((p as CustomPlan).rows) &&
+    (p as CustomPlan).rows.length > 0
+  );
 }
 
-export async function hasCustomProgram(): Promise<boolean> {
-  const rows = await getCustomProgram();
-  return !!rows && rows.length > 0;
+/**
+ * All saved custom plans, oldest first. On first use this migrates the old
+ * single-plan settings (custom_program / custom_program_name /
+ * customProgramStartDate) into the list. The old keys are left in place.
+ */
+export async function getCustomPlans(): Promise<CustomPlan[]> {
+  const stored = await getSetting(CUSTOM_PLANS_KEY);
+  if (Array.isArray(stored)) return stored.filter(isCustomPlan);
+
+  const legacyRows = await getSetting(CUSTOM_PROGRAM_KEY);
+  if (!Array.isArray(legacyRows) || legacyRows.length === 0) return [];
+
+  const legacy: CustomPlan = {
+    id: CUSTOM_PROGRAM_ID,
+    name: (await getSetting(CUSTOM_PROGRAM_NAME_KEY)) || "My Custom Program",
+    rows: legacyRows as CustomProgramRow[],
+    startDate: (await getSetting(CUSTOM_PROGRAM_START_DATE_KEY)) || toLocalDateString(new Date()),
+    createdAt: new Date(0).toISOString(),
+  };
+  await saveSetting(CUSTOM_PLANS_KEY, [legacy]);
+  return [legacy];
 }
 
-export async function getCustomProgramName(): Promise<string> {
-  const name = await getSetting(CUSTOM_PROGRAM_NAME_KEY);
-  return name || "My Custom Program";
+async function saveCustomPlans(plans: CustomPlan[]): Promise<void> {
+  await saveSetting(CUSTOM_PLANS_KEY, plans);
 }
 
-export async function saveCustomProgram(rows: CustomProgramRow[], name?: string): Promise<void> {
-  await saveSetting(CUSTOM_PROGRAM_KEY, rows);
-  if (name) await saveSetting(CUSTOM_PROGRAM_NAME_KEY, name);
-  // Anchor the program to today so week 1 starts now.
-  await saveSetting(CUSTOM_PROGRAM_START_DATE_KEY, toLocalDateString(new Date()));
+export async function getActiveCustomPlanId(): Promise<string | null> {
+  const plans = await getCustomPlans();
+  if (plans.length === 0) return null;
+  const id = await getSetting(ACTIVE_CUSTOM_PLAN_KEY);
+  return plans.some((p) => p.id === id) ? (id as string) : plans[plans.length - 1].id;
+}
+
+export async function getActiveCustomPlan(): Promise<CustomPlan | null> {
+  const plans = await getCustomPlans();
+  const id = await getActiveCustomPlanId();
+  return plans.find((p) => p.id === id) ?? null;
+}
+
+export async function setActiveCustomPlan(id: string): Promise<void> {
+  await saveSetting(ACTIVE_CUSTOM_PLAN_KEY, id);
   await clearWorkoutCache();
 }
 
+/** Rows of the active custom plan. */
+export async function getCustomProgram(): Promise<CustomProgramRow[] | null> {
+  return (await getActiveCustomPlan())?.rows ?? null;
+}
+
+export async function hasCustomProgram(): Promise<boolean> {
+  return (await getCustomPlans()).length > 0;
+}
+
+export async function getCustomProgramName(): Promise<string> {
+  return (await getActiveCustomPlan())?.name || "My Custom Program";
+}
+
+/**
+ * Create a NEW custom plan (existing plans are kept), make it the active plan,
+ * and start week 1 today. Returns the new plan's id.
+ */
+export async function saveCustomProgram(rows: CustomProgramRow[], name?: string): Promise<string> {
+  const plans = await getCustomPlans();
+  const plan: CustomPlan = {
+    id: `custom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`,
+    name: name?.trim() || `My Custom Program ${plans.length + 1}`,
+    rows,
+    startDate: toLocalDateString(new Date()),
+    createdAt: new Date().toISOString(),
+  };
+  await saveCustomPlans([...plans, plan]);
+  await saveSetting(ACTIVE_CUSTOM_PLAN_KEY, plan.id);
+  await clearWorkoutCache();
+  return plan.id;
+}
+
+/** Permanently delete one custom plan. */
+export async function deleteCustomPlan(id: string): Promise<void> {
+  const plans = await getCustomPlans();
+  const remaining = plans.filter((p) => p.id !== id);
+  await saveCustomPlans(remaining);
+
+  const archived = await getArchivedKeys();
+  const key = customArchiveKey(id);
+  if (archived.includes(key)) {
+    await saveSetting(ARCHIVED_PROGRAMS_KEY, archived.filter((k) => k !== key));
+  }
+
+  if ((await getSetting(ACTIVE_CUSTOM_PLAN_KEY)) === id) {
+    if (remaining.length > 0) {
+      await saveSetting(ACTIVE_CUSTOM_PLAN_KEY, remaining[remaining.length - 1].id);
+    } else if ((await getSetting(ACTIVE_PROGRAM_KEY)) === "custom") {
+      const fallback = (await getAvailablePrograms())[0];
+      if (fallback) await selectProgram(fallback);
+    }
+  }
+  await clearWorkoutCache();
+}
+
+async function updateActiveCustomPlan(patch: Partial<CustomPlan>): Promise<void> {
+  const plans = await getCustomPlans();
+  const id = await getActiveCustomPlanId();
+  if (!id) return;
+  await saveCustomPlans(plans.map((p) => (p.id === id ? { ...p, ...patch } : p)));
+}
+
 export async function getCustomProgramStartDate(): Promise<string> {
-  const existing = await getSetting(CUSTOM_PROGRAM_START_DATE_KEY);
-  if (existing) return existing;
-  const today = toLocalDateString(new Date());
-  await saveSetting(CUSTOM_PROGRAM_START_DATE_KEY, today);
-  return today;
+  const plan = await getActiveCustomPlan();
+  return plan?.startDate || toLocalDateString(new Date());
 }
 
 export async function setCustomProgramStartDate(startDate: string): Promise<void> {
-  await saveSetting(CUSTOM_PROGRAM_START_DATE_KEY, startDate);
+  await updateActiveCustomPlan({ startDate });
   await clearWorkoutCache();
 }
 
@@ -816,7 +909,7 @@ function customRowToExercise(row: CustomProgramRow, week: number): Exercise {
   };
 }
 
-function buildCustomBlocks(rows: CustomProgramRow[], week: number, day: DayRotation): ExerciseBlock[] {
+function buildCustomBlocks(rows: CustomProgramRow[], week: number, day: ExtendedDayRotation): ExerciseBlock[] {
   const dayRows = rows.filter((r) => String(r.day).toUpperCase() === day && Number(r.week) === week);
   if (dayRows.length === 0) return [];
 
@@ -848,12 +941,50 @@ function buildCustomBlocks(rows: CustomProgramRow[], week: number, day: DayRotat
   });
 }
 
-export async function getCustomWorkoutByDate(date: string): Promise<WorkoutDay | null> {
-  const rows = await getCustomProgram();
-  if (!rows) return null;
+const WEEKDAY_LETTERS = ["G", "A", "B", "C", "D", "E", "F"]; // indexed by Date.getDay(): 0=Sun
+const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const LETTER_TO_SHORT: Record<string, string> = { A: "Mon", B: "Tue", C: "Wed", D: "Thu", E: "Fri", F: "Sat", G: "Sun" };
 
-  const { isGymDay, day } = getGymDayForDate(date);
-  if (!isGymDay) return null; // Custom programs run Mon (A) / Wed (B) / Fri (C)
+/**
+ * Plans that only use days A–C keep the original Mon (A) / Wed (B) / Fri (C) schedule.
+ * Plans that use any of D–G follow the importer's documented mapping: A = Mon … G = Sun.
+ */
+function customUsesFullWeek(rows: CustomProgramRow[]): boolean {
+  return rows.some((r) => ["D", "E", "F", "G"].includes(String(r.day).toUpperCase()));
+}
+
+export function getCustomDayForDate(
+  rows: CustomProgramRow[],
+  dateIso: string
+): { isTrainingDay: boolean; day: string; dayName: string } {
+  const [y, m, d] = dateIso.split("-").map(Number);
+  const dow = new Date(y, m - 1, d).getDay();
+
+  if (!customUsesFullWeek(rows)) {
+    const gym = getGymDayForDate(dateIso);
+    return { isTrainingDay: gym.isGymDay, day: gym.day, dayName: gym.dayName };
+  }
+
+  const day = WEEKDAY_LETTERS[dow];
+  const isTrainingDay = rows.some((r) => String(r.day).toUpperCase() === day);
+  return { isTrainingDay, day, dayName: WEEKDAY_NAMES[dow] };
+}
+
+/** e.g. "Mon / Wed / Fri" or "Mon–Fri" style list of the days a custom plan trains. */
+export function describeCustomSchedule(rows: CustomProgramRow[]): string {
+  if (!customUsesFullWeek(rows)) return "Mon / Wed / Fri";
+  const letters = Array.from(new Set(rows.map((r) => String(r.day).toUpperCase()))).sort();
+  return letters.map((l) => LETTER_TO_SHORT[l] ?? l).join(" / ");
+}
+
+export async function getCustomWorkoutByDate(date: string): Promise<WorkoutDay | null> {
+  const plan = await getActiveCustomPlan();
+  if (!plan) return null;
+  const rows = plan.rows;
+
+  const { isTrainingDay, day: dayLetter } = getCustomDayForDate(rows, date);
+  if (!isTrainingDay) return null;
+  const day = dayLetter as ExtendedDayRotation;
 
   const startDate = await getCustomProgramStartDate();
   const [y1, m1, d1] = date.split("-").map(Number);
@@ -870,7 +1001,7 @@ export async function getCustomWorkoutByDate(date: string): Promise<WorkoutDay |
   if (blocks.length === 0) return null;
 
   const meta: ProgramMeta = {
-    planId: CUSTOM_PROGRAM_ID,
+    planId: plan.id,
     startDate,
     week,
     phase: "P1",
@@ -879,7 +1010,8 @@ export async function getCustomWorkoutByDate(date: string): Promise<WorkoutDay |
   };
 
   return {
-    id: `custom-workout-${date}`,
+    // The original plan keeps its old workout ids so saved progress still matches.
+    id: plan.id === CUSTOM_PROGRAM_ID ? `custom-workout-${date}` : `${plan.id}-workout-${date}`,
     date,
     blocks,
     program: meta,
@@ -888,14 +1020,14 @@ export async function getCustomWorkoutByDate(date: string): Promise<WorkoutDay |
 
 export async function getAllProgramInfos(): Promise<ProgramInfo[]> {
   const programs = [...AVAILABLE_PROGRAMS];
-  if (await hasCustomProgram()) {
-    const name = await getCustomProgramName();
+  for (const plan of await getCustomPlans()) {
     programs.push({
-      id: CUSTOM_PROGRAM_ID,
+      id: plan.id,
       type: "custom",
-      name,
-      description: "Your imported program · Mon / Wed / Fri",
+      name: plan.name,
+      description: `Your plan · ${describeCustomSchedule(plan.rows)}`,
       icon: "🗂️",
+      customPlanId: plan.id,
     });
   }
   return programs;
@@ -903,58 +1035,97 @@ export async function getAllProgramInfos(): Promise<ProgramInfo[]> {
 
 const ARCHIVED_PROGRAMS_KEY = "archived_programs";
 
-const VALID_PROGRAM_TYPES: ProgramType[] = ["gym", "adhd", "custom", "chacha", "strong"];
+/** Archive entries are a built-in program type ("gym") or "custom:<planId>". */
+function customArchiveKey(planId: string): string {
+  return `custom:${planId}`;
+}
 
-export async function getArchivedProgramTypes(): Promise<ProgramType[]> {
+function archiveKeyFor(program: ProgramInfo | ProgramType): string {
+  if (typeof program === "string") return program;
+  return program.type === "custom" && program.customPlanId
+    ? customArchiveKey(program.customPlanId)
+    : program.type;
+}
+
+async function getArchivedKeys(): Promise<string[]> {
   const v = await getSetting(ARCHIVED_PROGRAMS_KEY);
   if (!Array.isArray(v)) return [];
-  return v.filter((t): t is ProgramType => VALID_PROGRAM_TYPES.includes(t));
+  // Before multiple plans existed, archiving the single custom plan stored "custom".
+  return v
+    .filter((k): k is string => typeof k === "string")
+    .map((k) => (k === "custom" ? customArchiveKey(CUSTOM_PROGRAM_ID) : k));
+}
+
+/** Built-in program types that are archived (custom plans are tracked per plan). */
+export async function getArchivedProgramTypes(): Promise<ProgramType[]> {
+  const keys = await getArchivedKeys();
+  return keys.filter((k): k is ProgramType => ["gym", "adhd", "chacha", "strong"].includes(k));
 }
 
 export async function getAvailablePrograms(): Promise<ProgramInfo[]> {
   const all = await getAllProgramInfos();
-  const archived = new Set(await getArchivedProgramTypes());
-  return all.filter((p) => !archived.has(p.type));
+  const archived = new Set(await getArchivedKeys());
+  return all.filter((p) => !archived.has(archiveKeyFor(p)));
 }
 
 export async function getArchivedPrograms(): Promise<ProgramInfo[]> {
   const all = await getAllProgramInfos();
-  const archived = new Set(await getArchivedProgramTypes());
-  return all.filter((p) => archived.has(p.type));
+  const archived = new Set(await getArchivedKeys());
+  return all.filter((p) => archived.has(archiveKeyFor(p)));
+}
+
+/** True when this card is the program (and, for custom, the plan) currently in use. */
+export function isProgramActive(
+  program: ProgramInfo,
+  activeType: ProgramType,
+  activeCustomPlanId: string | null
+): boolean {
+  if (program.type !== activeType) return false;
+  return program.type !== "custom" || program.customPlanId === activeCustomPlanId;
+}
+
+/** Make a program card the active program (custom cards also pick that plan). */
+export async function selectProgram(program: ProgramInfo): Promise<void> {
+  if (program.type === "custom" && program.customPlanId) {
+    await setActiveCustomPlan(program.customPlanId);
+  }
+  await setActiveProgram(program.type);
 }
 
 /** Hide a program from the main list. Keeps at least one program visible. */
 export async function archiveProgram(
-  type: ProgramType
+  program: ProgramInfo | ProgramType
 ): Promise<{ ok: boolean; error?: string }> {
+  const key = archiveKeyFor(program);
   const available = await getAvailablePrograms();
-  if (available.length <= 1 && available.some((p) => p.type === type)) {
+  if (available.length <= 1 && available.some((p) => archiveKeyFor(p) === key)) {
     return { ok: false, error: "Keep at least one program on your main list." };
   }
 
-  const archived = await getArchivedProgramTypes();
-  if (archived.includes(type)) return { ok: true };
+  const archived = await getArchivedKeys();
+  if (archived.includes(key)) return { ok: true };
+  await saveSetting(ARCHIVED_PROGRAMS_KEY, [...archived, key]);
 
-  const nextArchived = [...archived, type];
-  await saveSetting(ARCHIVED_PROGRAMS_KEY, nextArchived);
-
-  const active = await getSetting(ACTIVE_PROGRAM_KEY);
-  if (active === type) {
-    const remaining = (await getAllProgramInfos()).filter((p) => !nextArchived.includes(p.type));
-    if (remaining.length > 0) {
-      await setActiveProgram(remaining[0].type);
-    }
+  // If we just hid the program in use, switch to the first visible one.
+  const [activeType, activeCustomId] = [await getSetting(ACTIVE_PROGRAM_KEY), await getActiveCustomPlanId()];
+  const wasActive = typeof program === "string"
+    ? activeType === program
+    : isProgramActive(program, activeType, activeCustomId);
+  if (wasActive) {
+    const remaining = await getAvailablePrograms();
+    if (remaining.length > 0) await selectProgram(remaining[0]);
   }
 
   return { ok: true };
 }
 
 /** Restore a program to the main Programs screen. */
-export async function unarchiveProgram(type: ProgramType): Promise<void> {
-  const archived = await getArchivedProgramTypes();
+export async function unarchiveProgram(program: ProgramInfo | ProgramType): Promise<void> {
+  const key = archiveKeyFor(program);
+  const archived = await getArchivedKeys();
   await saveSetting(
     ARCHIVED_PROGRAMS_KEY,
-    archived.filter((t) => t !== type)
+    archived.filter((k) => k !== key)
   );
 }
 
