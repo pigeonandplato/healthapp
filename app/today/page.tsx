@@ -16,6 +16,8 @@ import {
   getChachaDayForDate,
   getStrongWorkoutByDate,
   getStrongDayForDate,
+  getLifeCoachWorkoutByDate,
+  getLifeCoachDayForDate,
   getAdhdWorkoutByDate,
   getCustomWorkoutByDate,
   getCustomProgramName,
@@ -43,6 +45,7 @@ import { StatsSkeleton } from "@/components/SkeletonLoader";
 import { isValidIsoDate, parseLocalDate as parseIsoDate } from "@/lib/dates";
 import { CHACHA_DAY_LABELS } from "@/lib/chachaSeedData";
 import { STRONG_DAY_LABELS } from "@/lib/strongMusclesSeedData";
+import { LIFE_COACH_DAY_LABELS } from "@/lib/lifeCoachSeedData";
 
 // Heavy components deferred until after first paint
 const CoachView = dynamic(() => import("@/components/CoachView"), { ssr: false });
@@ -193,6 +196,11 @@ function TodayPageContent() {
           if (cancelled) return;
           setIsRestDay(!strongInfo.isTrainingDay);
           selectedWorkout = await getStrongWorkoutByDate(loadId);
+        } else if (currentProgram === "lifecoach") {
+          const lifeInfo = getLifeCoachDayForDate(loadId);
+          if (cancelled) return;
+          setIsRestDay(!lifeInfo.isTrainingDay);
+          selectedWorkout = await getLifeCoachWorkoutByDate(loadId);
         } else {
           if (cancelled) return;
           setIsRestDay(false);
@@ -321,6 +329,9 @@ function TodayPageContent() {
     if (activeProgram === "strong" && programMeta.day in STRONG_DAY_LABELS) {
       return STRONG_DAY_LABELS[programMeta.day as keyof typeof STRONG_DAY_LABELS];
     }
+    if (activeProgram === "lifecoach" && programMeta.day in LIFE_COACH_DAY_LABELS) {
+      return LIFE_COACH_DAY_LABELS[programMeta.day as keyof typeof LIFE_COACH_DAY_LABELS];
+    }
     if (activeProgram === "adhd" || activeProgram === "custom") {
       return `Week ${programMeta.week}`;
     }
@@ -334,7 +345,7 @@ function TodayPageContent() {
     for (let i = 1; i <= 7; i++) {
       d.setDate(d.getDate() + 1);
       const dow = d.getDay();
-      if (program === "chacha" || program === "strong") {
+      if (program === "chacha" || program === "strong" || program === "lifecoach") {
         if (dow >= 1 && dow <= 5) {
           return {
             date: new Date(d),
@@ -365,7 +376,7 @@ function TodayPageContent() {
   }
 
   if (!workout) {
-    if ((activeProgram === "gym" || activeProgram === "custom" || activeProgram === "chacha" || activeProgram === "strong") && isRestDay) {
+    if ((activeProgram === "gym" || activeProgram === "custom" || activeProgram === "chacha" || activeProgram === "strong" || activeProgram === "lifecoach") && isRestDay) {
       const selectedDateObj = parseLocalDate(selectedDate);
       const dayName = selectedDateObj.toLocaleDateString("en-US", { weekday: "long" });
       const nextDay = getNextScheduledDay(selectedDateObj, activeProgram);
@@ -401,7 +412,7 @@ function TodayPageContent() {
 
             <div className="bg-white dark:bg-[#2C2622] rounded-2xl p-5">
               <h3 className="text-sm font-semibold text-[#8A7F78] dark:text-[#8A7F78] mb-3">JUMP TO WORKOUT</h3>
-              <div className={`grid gap-2 ${activeProgram === "chacha" || activeProgram === "strong" ? "grid-cols-5" : "grid-cols-3"}`}>
+              <div className={`grid gap-2 ${activeProgram === "chacha" || activeProgram === "strong" || activeProgram === "lifecoach" ? "grid-cols-5" : "grid-cols-3"}`}>
                 {(activeProgram === "chacha"
                   ? [
                       { d: 1, label: "Mon", emoji: "🦵" },
@@ -410,7 +421,7 @@ function TodayPageContent() {
                       { d: 4, label: "Thu", emoji: "🔙" },
                       { d: 5, label: "Fri", emoji: "🏋️" },
                     ]
-                  : activeProgram === "strong"
+                  : activeProgram === "strong" || activeProgram === "lifecoach"
                     ? [
                         { d: 1, label: "Mon", emoji: "💪" },
                         { d: 2, label: "Tue", emoji: "🦵" },
@@ -495,6 +506,8 @@ function TodayPageContent() {
         ? "💪 Chacha Training"
         : activeProgram === "strong"
           ? "🦾 Strong Muscles"
+        : activeProgram === "lifecoach"
+          ? "🧭 Life Coach"
         : activeProgram === "custom"
           ? `🗂️ ${customName}`
           : "🧠 ADHD Knee + Back";
@@ -525,12 +538,13 @@ function TodayPageContent() {
                 {todayDate}
                 {programMeta && (
                   <>
-                    {(activeProgram === "adhd" || activeProgram === "custom" || activeProgram === "chacha" || activeProgram === "strong") &&
+                    {(activeProgram === "adhd" || activeProgram === "custom" || activeProgram === "chacha" || activeProgram === "strong" || activeProgram === "lifecoach") &&
                       ` · Week ${programMeta.week}`}
                     {activeProgram === "gym" &&
                       ` · Day ${programMeta.day}`}
-                    {(activeProgram === "chacha" || activeProgram === "strong") &&
+                    {(activeProgram === "chacha" || activeProgram === "strong" || (activeProgram === "lifecoach" && programMeta.day !== "H")) &&
                       ` · Day ${programMeta.day} of 5`}
+                    {activeProgram === "lifecoach" && programMeta.day === "H" && " · Trip day"}
                   </>
                 )}
                 {!isToday && (

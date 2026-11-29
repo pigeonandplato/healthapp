@@ -17,12 +17,18 @@ import {
   setChachaProgramStartDate,
   getStrongProgramStartDate,
   setStrongProgramStartDate,
+  getLifeCoachProgramStartDate,
+  setLifeCoachProgramStartDate,
   getCustomProgramStartDate,
   setCustomProgramStartDate,
   getCustomProgramName,
 } from "@/lib/db";
 import ProgramStartDateControl from "@/components/ProgramStartDateControl";
 import ProgramListCard from "@/components/ProgramListCard";
+import { LIFE_COACH_DAY_LABELS, LIFE_COACH_PLAN_NAME, LIFE_COACH_TRIP } from "@/lib/lifeCoachSeedData";
+
+const formatTripDate = (iso: string) =>
+  new Date(iso + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
 export default function ProgramPage() {
   const [loading, setLoading] = useState(true);
@@ -346,6 +352,67 @@ export default function ProgramPage() {
                 title="When did you start Strong Muscles?"
                 getStartDate={getStrongProgramStartDate}
                 setStartDate={setStrongProgramStartDate}
+              />
+            </div>
+          </div>
+        )}
+
+        {activeProgram === "lifecoach" && (
+          <div className="space-y-6">
+            <div className="bg-white dark:bg-[#2C2622] rounded-2xl p-6">
+              <h2 className="text-2xl font-bold text-[#1B1714] dark:text-white mb-2">🧭 Life Coach</h2>
+              <p className="text-sm text-[#8A7F78] mb-4">{LIFE_COACH_PLAN_NAME}</p>
+              <p className="text-[#8A7F78] mb-6">
+                Five 45-minute circuit days, Monday through Friday. Saturday and Sunday are rest. Every day has a{" "}
+                <strong>Minimum day</strong> option. On low-energy days do the warm-up plus Circuit 1 and leave. It still counts.
+              </p>
+
+              <div className="space-y-3">
+                {[
+                  { emoji: "💪", day: LIFE_COACH_DAY_LABELS.A },
+                  { emoji: "🦵", day: LIFE_COACH_DAY_LABELS.B },
+                  { emoji: "🚴", day: LIFE_COACH_DAY_LABELS.C },
+                  { emoji: "💪", day: LIFE_COACH_DAY_LABELS.D },
+                  { emoji: "🦵", day: LIFE_COACH_DAY_LABELS.E },
+                ].map((d) => (
+                  <div
+                    key={d.day}
+                    className="bg-gradient-to-r from-[#79A98C]/5 to-[#9DC1A5]/5 dark:from-[#79A98C]/10 dark:to-[#9DC1A5]/10 rounded-xl p-4 border border-[#79A98C]/20 dark:border-[#79A98C]/30"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl">{d.emoji}</span>
+                      <h3 className="font-bold text-[#1B1714] dark:text-white">{d.day}</h3>
+                    </div>
+                  </div>
+                ))}
+                <div className="rounded-xl p-4 border border-[#E5B122]/30 bg-[#E5B122]/10">
+                  <div className="flex items-center gap-3">
+                    <span className="text-2xl">🏨</span>
+                    <div>
+                      <h3 className="font-bold text-[#1B1714] dark:text-white">{LIFE_COACH_DAY_LABELS.H}</h3>
+                      <p className="text-sm text-[#8A7F78]">
+                        Replaces the gym day Mon–Fri during the trip ({formatTripDate(LIFE_COACH_TRIP.start)} –{" "}
+                        {formatTripDate(LIFE_COACH_TRIP.end)}). Aim for 4 hotel days a week. Pack a light band.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-[#F0E9CE] dark:bg-[#3D3730] rounded-2xl p-6 border-2 border-[#F0E9CE] dark:border-[#4A433E]">
+              <h3 className="font-bold text-[#1B1714] dark:text-white mb-3">Training notes</h3>
+              <ul className="text-sm text-[#3D3730] dark:text-[#D4CFC9] space-y-2">
+                <li>Run each circuit as rounds: 1 set of each move, then a 60s timer. Beat last time&apos;s weight only if form is clean.</li>
+                <li>Optional fun accessory: pick one option for the week and only do it if you finish 3+ min early.</li>
+                <li>Knee pain 0–3/10 is okay. Stop if it goes above 3/10. Leg press and box squats never go below 90 degrees.</li>
+                <li>Use a relaxed grip or straps and stop if the pinky burns. Brace and protect L4-L5 on every move.</li>
+                <li>Never skip twice in a row. A minimum day keeps the streak alive.</li>
+              </ul>
+              <ProgramStartDateControl
+                title="When did you start Life Coach?"
+                getStartDate={getLifeCoachProgramStartDate}
+                setStartDate={setLifeCoachProgramStartDate}
               />
             </div>
           </div>

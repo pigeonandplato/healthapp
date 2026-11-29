@@ -28,6 +28,13 @@ import {
   StrongDayRotation,
 } from "./strongMusclesSeedData";
 import {
+  allLifeCoachExercises,
+  getLifeCoachBlocksForDay,
+  isLifeCoachTripDate,
+  LIFE_COACH_PROGRAM_ID,
+  LifeCoachDay,
+} from "./lifeCoachSeedData";
+import {
   allAdhdExercises,
   getAdhdBlocksForWeekAndKneeDay,
   adhdPhaseForWeek,
@@ -68,6 +75,13 @@ export const AVAILABLE_PROGRAMS: ProgramInfo[] = [
     name: "Strong Muscles",
     description: "5-day upper/lower shred · Mon–Fri · hip mobility Mon/Wed/Fri",
     icon: "🦾",
+  },
+  {
+    id: LIFE_COACH_PROGRAM_ID,
+    type: "lifecoach",
+    name: "Life Coach",
+    description: "Shred v7 · 45-min ADHD-fun circuits · Mon–Fri · hotel days Dec 3–20",
+    icon: "🧭",
   },
 ];
 
@@ -418,6 +432,7 @@ export async function getAllExercises(): Promise<Exercise[]> {
     ...allAdhdExercises,
     ...allChachaExercises,
     ...allStrongExercises,
+    ...allLifeCoachExercises,
   ];
   const customRows = await getCustomProgram();
   if (customRows) {
@@ -439,7 +454,8 @@ export async function getExerciseById(id: string): Promise<Exercise | undefined>
     allGymExercises.find((ex) => ex.id === id) ||
     allAdhdExercises.find((ex) => ex.id === id) ||
     allChachaExercises.find((ex) => ex.id === id) ||
-    allStrongExercises.find((ex) => ex.id === id)
+    allStrongExercises.find((ex) => ex.id === id) ||
+    allLifeCoachExercises.find((ex) => ex.id === id)
   );
 }
 
@@ -473,6 +489,7 @@ const ACTIVE_PROGRAM_KEY = "activeProgram";
 const GYM_PROGRAM_START_DATE_KEY = "gymProgramStartDate";
 const CHACHA_PROGRAM_START_DATE_KEY = "chachaProgramStartDate";
 const STRONG_PROGRAM_START_DATE_KEY = "strongProgramStartDate";
+const LIFE_COACH_PROGRAM_START_DATE_KEY = "lifeCoachProgramStartDate";
 const ADHD_PROGRAM_START_DATE_KEY = "adhdProgramStartDate";
 const CUSTOM_PROGRAM_KEY = "custom_program";
 const CUSTOM_PROGRAM_NAME_KEY = "custom_program_name";
@@ -482,7 +499,7 @@ export async function getActiveProgram(): Promise<ProgramType> {
   const value = await getSetting(ACTIVE_PROGRAM_KEY);
   let resolved: ProgramType = "adhd";
 
-  if (value === "gym" || value === "adhd" || value === "chacha" || value === "strong") {
+  if (value === "gym" || value === "adhd" || value === "chacha" || value === "strong" || value === "lifecoach") {
     resolved = value;
   } else if (value === "custom") {
     resolved = (await hasCustomProgram()) ? "custom" : "adhd";
@@ -718,6 +735,67 @@ export async function getStrongWorkoutByDate(date: string): Promise<WorkoutDay |
   };
 }
 
+export async function getLifeCoachProgramStartDate(): Promise<string> {
+  const existing = await getSetting(LIFE_COACH_PROGRAM_START_DATE_KEY);
+  if (existing) return existing;
+  const today = toLocalDateString(new Date());
+  await saveSetting(LIFE_COACH_PROGRAM_START_DATE_KEY, today);
+  return today;
+}
+
+export async function setLifeCoachProgramStartDate(startDate: string): Promise<void> {
+  await saveSetting(LIFE_COACH_PROGRAM_START_DATE_KEY, startDate);
+  await clearWorkoutCache();
+}
+
+/**
+ * Life Coach: Mon–Fri train A–E; during the trip window Mon–Fri use the
+ * Hotel day (H) instead. Saturday and Sunday are rest.
+ */
+export function getLifeCoachDayForDate(dateIso: string): {
+  isTrainingDay: boolean;
+  day: LifeCoachDay;
+  dayName: string;
+  isTripDay: boolean;
+} {
+  const [y, m, d] = dateIso.split("-").map(Number);
+  const dow = new Date(y, m - 1, d).getDay();
+  const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const gymDays: LifeCoachDay[] = ["A", "B", "C", "D", "E"];
+
+  if (dow === 0 || dow === 6) return { isTrainingDay: false, day: "A", dayName: names[dow], isTripDay: false };
+
+  const isTripDay = isLifeCoachTripDate(dateIso);
+  return { isTrainingDay: true, day: isTripDay ? "H" : gymDays[dow - 1], dayName: names[dow], isTripDay };
+}
+
+export async function getLifeCoachWorkoutByDate(date: string): Promise<WorkoutDay | null> {
+  const { isTrainingDay, day } = getLifeCoachDayForDate(date);
+  if (!isTrainingDay) return null;
+
+  const startDate = await getLifeCoachProgramStartDate();
+  const [y1, m1, d1] = date.split("-").map(Number);
+  const [y2, m2, d2] = startDate.split("-").map(Number);
+  const targetDate = new Date(y1, m1 - 1, d1);
+  const start = new Date(y2, m2 - 1, d2);
+
+  const meta: ProgramMeta = {
+    planId: LIFE_COACH_PROGRAM_ID,
+    startDate,
+    week: Math.max(1, Math.floor((targetDate.getTime() - start.getTime()) / (1000 * 60 * 60 * 24 * 7)) + 1),
+    phase: "P1",
+    phaseWeek: 1,
+    day,
+  };
+
+  return {
+    id: `lifecoach-workout-${date}`,
+    date,
+    blocks: getLifeCoachBlocksForDay(day),
+    program: meta,
+  };
+}
+
 export async function getAdhdWorkoutByDate(date: string): Promise<WorkoutDay> {
   const { isGymDay: isKneeDay, day: dayRotation } = getGymDayForDate(date);
   const startDate = await getAdhdProgramStartDate();
@@ -903,7 +981,7 @@ export async function getAllProgramInfos(): Promise<ProgramInfo[]> {
 
 const ARCHIVED_PROGRAMS_KEY = "archived_programs";
 
-const VALID_PROGRAM_TYPES: ProgramType[] = ["gym", "adhd", "custom", "chacha", "strong"];
+const VALID_PROGRAM_TYPES: ProgramType[] = ["gym", "adhd", "custom", "chacha", "strong", "lifecoach"];
 
 export async function getArchivedProgramTypes(): Promise<ProgramType[]> {
   const v = await getSetting(ARCHIVED_PROGRAMS_KEY);
