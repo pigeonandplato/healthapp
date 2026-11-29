@@ -157,10 +157,36 @@ function stripJsonFences(text: string): string {
   return trimmed;
 }
 
-function normalizeDay(day: string): string {
-  const d = String(day).trim().toUpperCase();
-  if (["A", "B", "C", "D", "E", "F", "G"].includes(d)) return d;
-  throw new Error(`Invalid day "${day}" — use A-G (Mon-Sun). Example: A,C,E for Mon/Wed/Fri or A,B,C,D,E for Mon-Fri.`);
+const WEEKDAY_TO_LETTER: Record<string, string> = {
+  MON: "A", MONDAY: "A",
+  TUE: "B", TUES: "B", TUESDAY: "B",
+  WED: "C", WEDNESDAY: "C",
+  THU: "D", THUR: "D", THURS: "D", THURSDAY: "D",
+  FRI: "E", FRIDAY: "E",
+  SAT: "F", SATURDAY: "F",
+  SUN: "G", SUNDAY: "G",
+};
+
+/**
+ * Accepts "A", "a", "A - Upper 1", "B: Lower", "Monday", "Mon".
+ * Returns the A–G letter (A = Monday … G = Sunday).
+ */
+export function normalizeDay(day: string): string {
+  const raw = String(day).trim().toUpperCase();
+  const word = raw.match(/^[A-Z]+/)?.[0] ?? "";
+  if (WEEKDAY_TO_LETTER[word]) return WEEKDAY_TO_LETTER[word];
+  // Leading single letter A–G followed by end, space, or punctuation ("A - Upper 1").
+  const letter = raw.match(/^([A-G])(?![A-Z])/)?.[1];
+  if (letter) return letter;
+  throw new Error(
+    `Invalid day "${day}" — start each day with A-G (A = Mon … G = Sun), e.g. "A", "A - Upper 1", or a weekday name like "Monday".`
+  );
+}
+
+/** Human-readable label from the original day string, e.g. "A - Upper 1" → "Upper 1". */
+function dayLabel(day: string): string | undefined {
+  const label = String(day).trim().replace(/^[A-Ga-g](?![A-Za-z])\s*[-:–—.)]?\s*/, "").trim();
+  return label && label.toUpperCase() !== String(day).trim().toUpperCase() ? label : undefined;
 }
 
 function nestedToRows(doc: CustomProgramJsonDoc): CustomProgramRow[] {
@@ -179,6 +205,7 @@ function nestedToRows(doc: CustomProgramJsonDoc): CustomProgramRow[] {
 
     for (const d of w.days) {
       const day = normalizeDay(d.day);
+      const label = dayLabel(d.day);
       if (!Array.isArray(d.blocks)) continue;
 
       for (const block of d.blocks) {
@@ -194,6 +221,7 @@ function nestedToRows(doc: CustomProgramJsonDoc): CustomProgramRow[] {
           rows.push({
             week,
             day,
+            ...(label ? { dayLabel: label } : {}),
             blockName,
             exerciseId: ex.id ? String(ex.id).trim() : "",
             exerciseName,
@@ -307,8 +335,10 @@ export function rowsToNestedJson(rows: CustomProgramRow[], programName: string):
     .map(([week, weekMap]) => ({
       week,
       days: Array.from(weekMap.entries())
-        .map(([day, dayMap]) => ({
-          day,
+        .map(([day, dayMap]) => {
+          const label = Array.from(dayMap.values()).flat().find((r) => r.dayLabel)?.dayLabel;
+          return {
+          day: label ? `${day} - ${label}` : day,
           blocks: Array.from(dayMap.entries()).map(([blockName, exercises]) => ({
             name: blockName,
             exercises: exercises.map((ex) => ({
@@ -322,7 +352,8 @@ export function rowsToNestedJson(rows: CustomProgramRow[], programName: string):
               videoUrl: ex.videoUrl,
             })),
           })),
-        })),
+          };
+        }),
     }));
 
   return {
