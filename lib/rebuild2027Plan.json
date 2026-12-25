@@ -1,0 +1,1272 @@
+{
+  "name": "Gilly Q1 2027 Phase 1 - Every Other Day (30 min)",
+  "minimumDay": "Low energy? Warm-up + Block 2 = done. Never skip twice.",
+  "streak": "Weekly streak: __ / 3",
+  "weighIn": "Monthly weigh-in: 195 \u2192 170 lb",
+  "weeks": [
+    {
+      "week": 1,
+      "days": [
+        {
+          "day": "Day A - Upper + Shoulder Fix + Grip (30 min)",
+          "blocks": [
+            {
+              "name": "1. Shoulder Fix Warm-up \u00b7 6 min",
+              "exercises": [
+                {
+                  "id": "w1-a-serr",
+                  "name": "Serratus wall slides",
+                  "description": "Push wall away, reach long",
+                  "sets": 2,
+                  "reps": 8,
+                  "videoUrl": "https://www.youtube.com/watch?v=SRrshDCecHY"
+                },
+                {
+                  "id": "w1-a-er",
+                  "name": "Cable external rotation",
+                  "description": "Elbow tucked, towel under arm",
+                  "sets": 2,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=PVdgjHqAes8"
+                }
+              ]
+            },
+            {
+              "name": "2. Push \u00b7 rest 60s \u00b7 11 min",
+              "exercises": [
+                {
+                  "id": "w1-a-db",
+                  "name": "Neutral-grip DB press",
+                  "description": "Seated, palms in, elbows tucked",
+                  "sets": 2,
+                  "reps": 8,
+                  "videoUrl": "https://www.youtube.com/watch?v=W35eREjZnhI"
+                },
+                {
+                  "id": "w1-a-pu",
+                  "name": "High incline push-up",
+                  "description": "Hands on high bench, elbows tucked",
+                  "sets": 2,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=E--Ls5QtFqI"
+                }
+              ]
+            },
+            {
+              "name": "3. Pull + Grip \u00b7 rest 60s \u00b7 11 min",
+              "exercises": [
+                {
+                  "id": "w1-a-pd",
+                  "name": "Neutral-grip lat pulldown",
+                  "description": "Palms face in, no underhand",
+                  "sets": 2,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=MfC1A3aZRro"
+                },
+                {
+                  "id": "w1-a-hang",
+                  "name": "Neutral-grip dead hang",
+                  "description": "Palms face in, stop if grip slips",
+                  "sets": 3,
+                  "holdSeconds": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=feAUed98lFg"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Off Day - Zone 2 Cardio (optional, 30 min)",
+          "blocks": [
+            {
+              "name": "1. Zone 2 \u00b7 20 min \u00b7 no running",
+              "exercises": [
+                {
+                  "id": "w1-off1-walk",
+                  "name": "Incline treadmill walk",
+                  "description": "4-6% incline, 2.8-3.0 mph",
+                  "minutes": 20,
+                  "videoUrl": "https://www.youtube.com/watch?v=xVhOZegjARA"
+                },
+                {
+                  "id": "w1-off1-pel",
+                  "name": "Peloton ride (instead)",
+                  "description": "Easy pace, can talk",
+                  "minutes": 20,
+                  "videoUrl": "https://www.youtube.com/watch?v=Cf34kuNukCU"
+                }
+              ]
+            },
+            {
+              "name": "2. Easy Mobility \u00b7 3 min",
+              "exercises": [
+                {
+                  "id": "w1-off1-cat",
+                  "name": "Cat-camel",
+                  "description": "Slow spine flow",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=XCIu2A_vwOs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Day B - Left Knee Rebuild + Glutes + Calves (30 min)",
+          "blocks": [
+            {
+              "name": "1. Warm-up \u00b7 3 min",
+              "exercises": [
+                {
+                  "id": "w1-b-bw",
+                  "name": "Backward treadmill walk",
+                  "description": "0% incline, 1.0-1.5 mph",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=kQvm1_KQ2Jg"
+                }
+              ]
+            },
+            {
+              "name": "2. Left Quad Rebuild \u00b7 rest 60s \u00b7 14 min",
+              "exercises": [
+                {
+                  "id": "w1-b-ext",
+                  "name": "Single-leg leg extension hold",
+                  "description": "Left first, hold then slow reps",
+                  "sets": 2,
+                  "holdSeconds": 20,
+                  "videoUrl": "https://www.youtube.com/watch?v=bi7mmkPuboc"
+                },
+                {
+                  "id": "w1-b-tke",
+                  "name": "Cable TKE",
+                  "description": "Left first, squeeze quad straight",
+                  "sets": 2,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=6fVeH7GljLY"
+                },
+                {
+                  "id": "w1-b-curl",
+                  "name": "Seated leg curl",
+                  "description": "Slow lower, left side first",
+                  "sets": 2,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=PttfLAlB2aY"
+                }
+              ]
+            },
+            {
+              "name": "3. Glutes + Calves \u00b7 rest 60s \u00b7 10 min",
+              "exercises": [
+                {
+                  "id": "w1-b-bridge",
+                  "name": "Glute bridge",
+                  "description": "Squeeze glutes, pause at top",
+                  "sets": 2,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=wPM8icPu6H8"
+                },
+                {
+                  "id": "w1-b-calf",
+                  "name": "Standing calf raise",
+                  "description": "Hold wall, full squeeze at top",
+                  "sets": 2,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=-M4-G8p8fmc"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Off Day - Zone 2 Cardio (optional, 30 min)",
+          "blocks": [
+            {
+              "name": "1. Zone 2 \u00b7 20 min \u00b7 no running",
+              "exercises": [
+                {
+                  "id": "w1-off2-walk",
+                  "name": "Incline treadmill walk",
+                  "description": "4-6% incline, 2.8-3.0 mph",
+                  "minutes": 20,
+                  "videoUrl": "https://www.youtube.com/watch?v=xVhOZegjARA"
+                },
+                {
+                  "id": "w1-off2-pel",
+                  "name": "Peloton ride (instead)",
+                  "description": "Easy pace, can talk",
+                  "minutes": 20,
+                  "videoUrl": "https://www.youtube.com/watch?v=Cf34kuNukCU"
+                }
+              ]
+            },
+            {
+              "name": "2. Easy Mobility \u00b7 3 min",
+              "exercises": [
+                {
+                  "id": "w1-off2-cat",
+                  "name": "Cat-camel",
+                  "description": "Slow spine flow",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=XCIu2A_vwOs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Day C - Core + Right Hip + Ankles (30 min)",
+          "blocks": [
+            {
+              "name": "1. Warm-up \u00b7 6 min",
+              "exercises": [
+                {
+                  "id": "w1-c-bird",
+                  "name": "McGill Bird Dog",
+                  "description": "Brace, hips stay level",
+                  "sets": 2,
+                  "reps": 6,
+                  "videoUrl": "https://www.youtube.com/watch?v=UZkrkfL0sT0"
+                },
+                {
+                  "id": "w1-c-clam",
+                  "name": "Side-lying clamshell",
+                  "description": "Feet together, hips stacked",
+                  "sets": 2,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=O2KPabIoPPk"
+                }
+              ]
+            },
+            {
+              "name": "2. Core + Right Hip \u00b7 rest 45s \u00b7 12 min",
+              "exercises": [
+                {
+                  "id": "w1-c-plank",
+                  "name": "Forearm plank",
+                  "description": "Brace, squeeze glutes, breathe",
+                  "sets": 1,
+                  "holdSeconds": 60,
+                  "videoUrl": "https://www.youtube.com/watch?v=mH5Sfb_KTGg"
+                },
+                {
+                  "id": "w1-c-fig4",
+                  "name": "Supine figure-4 stretch",
+                  "description": "Right side, gentle, no knee twist",
+                  "sets": 2,
+                  "holdSeconds": 30,
+                  "videoUrl": "https://www.youtube.com/watch?v=eGqbnFII3J8"
+                }
+              ]
+            },
+            {
+              "name": "3. Ankle Stability \u00b7 rest 45s \u00b7 9 min",
+              "exercises": [
+                {
+                  "id": "w1-c-tib",
+                  "name": "Tibialis raise",
+                  "description": "Back on wall, lift toes up",
+                  "sets": 2,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=i5ZNerGK5qs"
+                },
+                {
+                  "id": "w1-c-disc",
+                  "name": "Balance-disc single-leg hold",
+                  "description": "Soft knee, near wall",
+                  "sets": 2,
+                  "holdSeconds": 20,
+                  "videoUrl": "https://www.youtube.com/watch?v=uHXSwK6Ux5k"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Off Day - Zone 2 Cardio (optional, 30 min)",
+          "blocks": [
+            {
+              "name": "1. Zone 2 \u00b7 20 min \u00b7 no running",
+              "exercises": [
+                {
+                  "id": "w1-off3-walk",
+                  "name": "Incline treadmill walk",
+                  "description": "4-6% incline, 2.8-3.0 mph",
+                  "minutes": 20,
+                  "videoUrl": "https://www.youtube.com/watch?v=xVhOZegjARA"
+                },
+                {
+                  "id": "w1-off3-pel",
+                  "name": "Peloton ride (instead)",
+                  "description": "Easy pace, can talk",
+                  "minutes": 20,
+                  "videoUrl": "https://www.youtube.com/watch?v=Cf34kuNukCU"
+                }
+              ]
+            },
+            {
+              "name": "2. Easy Mobility \u00b7 3 min",
+              "exercises": [
+                {
+                  "id": "w1-off3-cat",
+                  "name": "Cat-camel",
+                  "description": "Slow spine flow",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=XCIu2A_vwOs"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 2,
+      "days": [
+        {
+          "day": "Day A - Upper + Shoulder Fix + Grip (30 min)",
+          "blocks": [
+            {
+              "name": "1. Shoulder Fix Warm-up \u00b7 6 min",
+              "exercises": [
+                {
+                  "id": "w2-a-serr",
+                  "name": "Serratus wall slides",
+                  "description": "Push wall away, reach long",
+                  "sets": 2,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=SRrshDCecHY"
+                },
+                {
+                  "id": "w2-a-er",
+                  "name": "Cable external rotation",
+                  "description": "Elbow tucked, towel under arm",
+                  "sets": 2,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=PVdgjHqAes8"
+                }
+              ]
+            },
+            {
+              "name": "2. Push \u00b7 rest 60s \u00b7 11 min",
+              "exercises": [
+                {
+                  "id": "w2-a-db",
+                  "name": "Neutral-grip DB press",
+                  "description": "Seated, palms in, elbows tucked",
+                  "sets": 3,
+                  "reps": 8,
+                  "videoUrl": "https://www.youtube.com/watch?v=W35eREjZnhI"
+                },
+                {
+                  "id": "w2-a-pu",
+                  "name": "High incline push-up",
+                  "description": "Hands on high bench, elbows tucked",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=E--Ls5QtFqI"
+                }
+              ]
+            },
+            {
+              "name": "3. Pull + Grip \u00b7 rest 60s \u00b7 11 min",
+              "exercises": [
+                {
+                  "id": "w2-a-pd",
+                  "name": "Neutral-grip lat pulldown",
+                  "description": "Palms face in, no underhand",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=MfC1A3aZRro"
+                },
+                {
+                  "id": "w2-a-hang",
+                  "name": "Neutral-grip dead hang",
+                  "description": "Palms face in, stop if grip slips",
+                  "sets": 3,
+                  "holdSeconds": 20,
+                  "videoUrl": "https://www.youtube.com/watch?v=feAUed98lFg"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Off Day - Zone 2 Cardio (optional, 30 min)",
+          "blocks": [
+            {
+              "name": "1. Zone 2 \u00b7 25 min \u00b7 no running",
+              "exercises": [
+                {
+                  "id": "w2-off1-walk",
+                  "name": "Incline treadmill walk",
+                  "description": "4-6% incline, 2.8-3.0 mph",
+                  "minutes": 25,
+                  "videoUrl": "https://www.youtube.com/watch?v=xVhOZegjARA"
+                },
+                {
+                  "id": "w2-off1-pel",
+                  "name": "Peloton ride (instead)",
+                  "description": "Easy pace, can talk",
+                  "minutes": 25,
+                  "videoUrl": "https://www.youtube.com/watch?v=Cf34kuNukCU"
+                }
+              ]
+            },
+            {
+              "name": "2. Easy Mobility \u00b7 3 min",
+              "exercises": [
+                {
+                  "id": "w2-off1-cat",
+                  "name": "Cat-camel",
+                  "description": "Slow spine flow",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=XCIu2A_vwOs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Day B - Left Knee Rebuild + Glutes + Calves (30 min)",
+          "blocks": [
+            {
+              "name": "1. Warm-up \u00b7 3 min",
+              "exercises": [
+                {
+                  "id": "w2-b-bw",
+                  "name": "Backward treadmill walk",
+                  "description": "0% incline, 1.0-1.5 mph",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=kQvm1_KQ2Jg"
+                }
+              ]
+            },
+            {
+              "name": "2. Left Quad Rebuild \u00b7 rest 60s \u00b7 14 min",
+              "exercises": [
+                {
+                  "id": "w2-b-ext",
+                  "name": "Single-leg leg extension hold",
+                  "description": "Left first, hold then slow reps",
+                  "sets": 3,
+                  "holdSeconds": 20,
+                  "videoUrl": "https://www.youtube.com/watch?v=bi7mmkPuboc"
+                },
+                {
+                  "id": "w2-b-tke",
+                  "name": "Cable TKE",
+                  "description": "Left first, squeeze quad straight",
+                  "sets": 2,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=6fVeH7GljLY"
+                },
+                {
+                  "id": "w2-b-curl",
+                  "name": "Seated leg curl",
+                  "description": "Slow lower, left side first",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=PttfLAlB2aY"
+                }
+              ]
+            },
+            {
+              "name": "3. Glutes + Calves \u00b7 rest 60s \u00b7 10 min",
+              "exercises": [
+                {
+                  "id": "w2-b-bridge",
+                  "name": "Glute bridge",
+                  "description": "Squeeze glutes, pause at top",
+                  "sets": 3,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=wPM8icPu6H8"
+                },
+                {
+                  "id": "w2-b-calf",
+                  "name": "Standing calf raise",
+                  "description": "Hold wall, full squeeze at top",
+                  "sets": 2,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=-M4-G8p8fmc"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Off Day - Zone 2 Cardio (optional, 30 min)",
+          "blocks": [
+            {
+              "name": "1. Zone 2 \u00b7 25 min \u00b7 no running",
+              "exercises": [
+                {
+                  "id": "w2-off2-walk",
+                  "name": "Incline treadmill walk",
+                  "description": "4-6% incline, 2.8-3.0 mph",
+                  "minutes": 25,
+                  "videoUrl": "https://www.youtube.com/watch?v=xVhOZegjARA"
+                },
+                {
+                  "id": "w2-off2-pel",
+                  "name": "Peloton ride (instead)",
+                  "description": "Easy pace, can talk",
+                  "minutes": 25,
+                  "videoUrl": "https://www.youtube.com/watch?v=Cf34kuNukCU"
+                }
+              ]
+            },
+            {
+              "name": "2. Easy Mobility \u00b7 3 min",
+              "exercises": [
+                {
+                  "id": "w2-off2-cat",
+                  "name": "Cat-camel",
+                  "description": "Slow spine flow",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=XCIu2A_vwOs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Day C - Core + Right Hip + Ankles (30 min)",
+          "blocks": [
+            {
+              "name": "1. Warm-up \u00b7 6 min",
+              "exercises": [
+                {
+                  "id": "w2-c-bird",
+                  "name": "McGill Bird Dog",
+                  "description": "Brace, hips stay level",
+                  "sets": 2,
+                  "reps": 8,
+                  "videoUrl": "https://www.youtube.com/watch?v=UZkrkfL0sT0"
+                },
+                {
+                  "id": "w2-c-clam",
+                  "name": "Side-lying clamshell",
+                  "description": "Feet together, hips stacked",
+                  "sets": 2,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=O2KPabIoPPk"
+                }
+              ]
+            },
+            {
+              "name": "2. Core + Right Hip \u00b7 rest 45s \u00b7 12 min",
+              "exercises": [
+                {
+                  "id": "w2-c-plank",
+                  "name": "Forearm plank",
+                  "description": "Brace, squeeze glutes, breathe",
+                  "sets": 2,
+                  "holdSeconds": 40,
+                  "videoUrl": "https://www.youtube.com/watch?v=mH5Sfb_KTGg"
+                },
+                {
+                  "id": "w2-c-fig4",
+                  "name": "Supine figure-4 stretch",
+                  "description": "Right side, gentle, no knee twist",
+                  "sets": 2,
+                  "holdSeconds": 30,
+                  "videoUrl": "https://www.youtube.com/watch?v=eGqbnFII3J8"
+                }
+              ]
+            },
+            {
+              "name": "3. Ankle Stability \u00b7 rest 45s \u00b7 9 min",
+              "exercises": [
+                {
+                  "id": "w2-c-tib",
+                  "name": "Tibialis raise",
+                  "description": "Back on wall, lift toes up",
+                  "sets": 2,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=i5ZNerGK5qs"
+                },
+                {
+                  "id": "w2-c-disc",
+                  "name": "Balance-disc single-leg hold",
+                  "description": "Soft knee, near wall",
+                  "sets": 2,
+                  "holdSeconds": 30,
+                  "videoUrl": "https://www.youtube.com/watch?v=uHXSwK6Ux5k"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Off Day - Zone 2 Cardio (optional, 30 min)",
+          "blocks": [
+            {
+              "name": "1. Zone 2 \u00b7 25 min \u00b7 no running",
+              "exercises": [
+                {
+                  "id": "w2-off3-walk",
+                  "name": "Incline treadmill walk",
+                  "description": "4-6% incline, 2.8-3.0 mph",
+                  "minutes": 25,
+                  "videoUrl": "https://www.youtube.com/watch?v=xVhOZegjARA"
+                },
+                {
+                  "id": "w2-off3-pel",
+                  "name": "Peloton ride (instead)",
+                  "description": "Easy pace, can talk",
+                  "minutes": 25,
+                  "videoUrl": "https://www.youtube.com/watch?v=Cf34kuNukCU"
+                }
+              ]
+            },
+            {
+              "name": "2. Easy Mobility \u00b7 3 min",
+              "exercises": [
+                {
+                  "id": "w2-off3-cat",
+                  "name": "Cat-camel",
+                  "description": "Slow spine flow",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=XCIu2A_vwOs"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 3,
+      "days": [
+        {
+          "day": "Day A - Upper + Shoulder Fix + Grip (30 min)",
+          "blocks": [
+            {
+              "name": "1. Shoulder Fix Warm-up \u00b7 6 min",
+              "exercises": [
+                {
+                  "id": "w3-a-serr",
+                  "name": "Serratus wall slides",
+                  "description": "Push wall away, reach long",
+                  "sets": 2,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=SRrshDCecHY"
+                },
+                {
+                  "id": "w3-a-er",
+                  "name": "Cable external rotation",
+                  "description": "Elbow tucked, towel under arm",
+                  "sets": 3,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=PVdgjHqAes8"
+                }
+              ]
+            },
+            {
+              "name": "2. Push \u00b7 rest 60s \u00b7 11 min",
+              "exercises": [
+                {
+                  "id": "w3-a-db",
+                  "name": "Neutral-grip DB press",
+                  "description": "Seated, palms in, elbows tucked",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=W35eREjZnhI"
+                },
+                {
+                  "id": "w3-a-pu",
+                  "name": "High incline push-up",
+                  "description": "Hands on high bench, elbows tucked",
+                  "sets": 3,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=E--Ls5QtFqI"
+                }
+              ]
+            },
+            {
+              "name": "3. Pull + Grip \u00b7 rest 60s \u00b7 11 min",
+              "exercises": [
+                {
+                  "id": "w3-a-pd",
+                  "name": "Neutral-grip lat pulldown",
+                  "description": "Palms face in, no underhand",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=MfC1A3aZRro"
+                },
+                {
+                  "id": "w3-a-scap",
+                  "name": "Scapular pull-ups",
+                  "description": "Neutral grip, arms straight, shrug down",
+                  "sets": 3,
+                  "reps": 5,
+                  "videoUrl": "https://www.youtube.com/watch?v=-ZIpSoTRsuE"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Off Day - Zone 2 Cardio (optional, 30 min)",
+          "blocks": [
+            {
+              "name": "1. Zone 2 \u00b7 25 min \u00b7 no running",
+              "exercises": [
+                {
+                  "id": "w3-off1-walk",
+                  "name": "Incline treadmill walk",
+                  "description": "4-6% incline, 2.8-3.0 mph",
+                  "minutes": 25,
+                  "videoUrl": "https://www.youtube.com/watch?v=xVhOZegjARA"
+                },
+                {
+                  "id": "w3-off1-pel",
+                  "name": "Peloton ride (instead)",
+                  "description": "Easy pace, can talk",
+                  "minutes": 25,
+                  "videoUrl": "https://www.youtube.com/watch?v=Cf34kuNukCU"
+                }
+              ]
+            },
+            {
+              "name": "2. Easy Mobility \u00b7 3 min",
+              "exercises": [
+                {
+                  "id": "w3-off1-cat",
+                  "name": "Cat-camel",
+                  "description": "Slow spine flow",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=XCIu2A_vwOs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Day B - Left Knee Rebuild + Glutes + Calves (30 min)",
+          "blocks": [
+            {
+              "name": "1. Warm-up \u00b7 3 min",
+              "exercises": [
+                {
+                  "id": "w3-b-bw",
+                  "name": "Backward treadmill walk",
+                  "description": "0% incline, 1.0-1.5 mph",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=kQvm1_KQ2Jg"
+                }
+              ]
+            },
+            {
+              "name": "2. Left Quad Rebuild \u00b7 rest 60s \u00b7 14 min",
+              "exercises": [
+                {
+                  "id": "w3-b-ext",
+                  "name": "Single-leg leg extension hold",
+                  "description": "Left first, hold then slow reps",
+                  "sets": 3,
+                  "holdSeconds": 25,
+                  "videoUrl": "https://www.youtube.com/watch?v=bi7mmkPuboc"
+                },
+                {
+                  "id": "w3-b-tke",
+                  "name": "Cable TKE",
+                  "description": "Left first, squeeze quad straight",
+                  "sets": 3,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=6fVeH7GljLY"
+                },
+                {
+                  "id": "w3-b-curl",
+                  "name": "Seated leg curl",
+                  "description": "Slow lower, left side first",
+                  "sets": 3,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=PttfLAlB2aY"
+                }
+              ]
+            },
+            {
+              "name": "3. Glutes + Calves \u00b7 rest 60s \u00b7 10 min",
+              "exercises": [
+                {
+                  "id": "w3-b-thrust",
+                  "name": "Hip thrust",
+                  "description": "Ribs down, squeeze glutes",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=SEdqd1n0cvg"
+                },
+                {
+                  "id": "w3-b-bentcalf",
+                  "name": "Bent-knee calf raise",
+                  "description": "Knees soft, slow full range",
+                  "sets": 3,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=e-mDi43XaPE"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Off Day - Zone 2 Cardio (optional, 30 min)",
+          "blocks": [
+            {
+              "name": "1. Zone 2 \u00b7 25 min \u00b7 no running",
+              "exercises": [
+                {
+                  "id": "w3-off2-walk",
+                  "name": "Incline treadmill walk",
+                  "description": "4-6% incline, 2.8-3.0 mph",
+                  "minutes": 25,
+                  "videoUrl": "https://www.youtube.com/watch?v=xVhOZegjARA"
+                },
+                {
+                  "id": "w3-off2-pel",
+                  "name": "Peloton ride (instead)",
+                  "description": "Easy pace, can talk",
+                  "minutes": 25,
+                  "videoUrl": "https://www.youtube.com/watch?v=Cf34kuNukCU"
+                }
+              ]
+            },
+            {
+              "name": "2. Easy Mobility \u00b7 3 min",
+              "exercises": [
+                {
+                  "id": "w3-off2-cat",
+                  "name": "Cat-camel",
+                  "description": "Slow spine flow",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=XCIu2A_vwOs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Day C - Core + Right Hip + Ankles (30 min)",
+          "blocks": [
+            {
+              "name": "1. Warm-up \u00b7 6 min",
+              "exercises": [
+                {
+                  "id": "w3-c-bird",
+                  "name": "McGill Bird Dog",
+                  "description": "Brace, hips stay level",
+                  "sets": 3,
+                  "reps": 8,
+                  "videoUrl": "https://www.youtube.com/watch?v=UZkrkfL0sT0"
+                },
+                {
+                  "id": "w3-c-clam",
+                  "name": "Side-lying clamshell",
+                  "description": "Feet together, hips stacked",
+                  "sets": 3,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=O2KPabIoPPk"
+                }
+              ]
+            },
+            {
+              "name": "2. Core + Right Hip \u00b7 rest 45s \u00b7 12 min",
+              "exercises": [
+                {
+                  "id": "w3-c-plank",
+                  "name": "Forearm plank",
+                  "description": "Brace, squeeze glutes, breathe",
+                  "sets": 2,
+                  "holdSeconds": 50,
+                  "videoUrl": "https://www.youtube.com/watch?v=mH5Sfb_KTGg"
+                },
+                {
+                  "id": "w3-c-fig4",
+                  "name": "Supine figure-4 stretch",
+                  "description": "Right side, gentle, no knee twist",
+                  "sets": 2,
+                  "holdSeconds": 40,
+                  "videoUrl": "https://www.youtube.com/watch?v=eGqbnFII3J8"
+                }
+              ]
+            },
+            {
+              "name": "3. Ankle Stability \u00b7 rest 45s \u00b7 9 min",
+              "exercises": [
+                {
+                  "id": "w3-c-tib",
+                  "name": "Tibialis raise",
+                  "description": "Back on wall, lift toes up",
+                  "sets": 3,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=i5ZNerGK5qs"
+                },
+                {
+                  "id": "w3-c-disc",
+                  "name": "Balance-disc single-leg hold",
+                  "description": "Soft knee, near wall",
+                  "sets": 3,
+                  "holdSeconds": 30,
+                  "videoUrl": "https://www.youtube.com/watch?v=uHXSwK6Ux5k"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Off Day - Zone 2 Cardio (optional, 30 min)",
+          "blocks": [
+            {
+              "name": "1. Zone 2 \u00b7 25 min \u00b7 no running",
+              "exercises": [
+                {
+                  "id": "w3-off3-walk",
+                  "name": "Incline treadmill walk",
+                  "description": "4-6% incline, 2.8-3.0 mph",
+                  "minutes": 25,
+                  "videoUrl": "https://www.youtube.com/watch?v=xVhOZegjARA"
+                },
+                {
+                  "id": "w3-off3-pel",
+                  "name": "Peloton ride (instead)",
+                  "description": "Easy pace, can talk",
+                  "minutes": 25,
+                  "videoUrl": "https://www.youtube.com/watch?v=Cf34kuNukCU"
+                }
+              ]
+            },
+            {
+              "name": "2. Easy Mobility \u00b7 3 min",
+              "exercises": [
+                {
+                  "id": "w3-off3-cat",
+                  "name": "Cat-camel",
+                  "description": "Slow spine flow",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=XCIu2A_vwOs"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "week": 4,
+      "days": [
+        {
+          "day": "Day A - Upper + Shoulder Fix + Grip (30 min)",
+          "blocks": [
+            {
+              "name": "1. Shoulder Fix Warm-up \u00b7 6 min",
+              "exercises": [
+                {
+                  "id": "w4-a-serr",
+                  "name": "Serratus wall slides",
+                  "description": "Push wall away, reach long",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=SRrshDCecHY"
+                },
+                {
+                  "id": "w4-a-er",
+                  "name": "Cable external rotation",
+                  "description": "Elbow tucked, towel under arm",
+                  "sets": 3,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=PVdgjHqAes8"
+                }
+              ]
+            },
+            {
+              "name": "2. Push \u00b7 rest 60s \u00b7 11 min",
+              "exercises": [
+                {
+                  "id": "w4-a-db",
+                  "name": "Neutral-grip DB press",
+                  "description": "Seated, palms in, elbows tucked",
+                  "sets": 3,
+                  "reps": 10,
+                  "videoUrl": "https://www.youtube.com/watch?v=W35eREjZnhI"
+                },
+                {
+                  "id": "w4-a-pu",
+                  "name": "High incline push-up",
+                  "description": "Hands on high bench, elbows tucked",
+                  "sets": 3,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=E--Ls5QtFqI"
+                }
+              ]
+            },
+            {
+              "name": "3. Pull + Grip \u00b7 rest 60s \u00b7 11 min",
+              "exercises": [
+                {
+                  "id": "w4-a-pd",
+                  "name": "Neutral-grip lat pulldown",
+                  "description": "Palms face in, no underhand",
+                  "sets": 3,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=MfC1A3aZRro"
+                },
+                {
+                  "id": "w4-a-scap",
+                  "name": "Scapular pull-ups",
+                  "description": "Neutral grip, arms straight, shrug down",
+                  "sets": 3,
+                  "reps": 6,
+                  "videoUrl": "https://www.youtube.com/watch?v=-ZIpSoTRsuE"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Off Day - Zone 2 Cardio (optional, 30 min)",
+          "blocks": [
+            {
+              "name": "1. Zone 2 \u00b7 27 min \u00b7 no running",
+              "exercises": [
+                {
+                  "id": "w4-off1-walk",
+                  "name": "Incline treadmill walk",
+                  "description": "4-6% incline, 2.8-3.0 mph",
+                  "minutes": 27,
+                  "videoUrl": "https://www.youtube.com/watch?v=xVhOZegjARA"
+                },
+                {
+                  "id": "w4-off1-pel",
+                  "name": "Peloton ride (instead)",
+                  "description": "Easy pace, can talk",
+                  "minutes": 27,
+                  "videoUrl": "https://www.youtube.com/watch?v=Cf34kuNukCU"
+                }
+              ]
+            },
+            {
+              "name": "2. Easy Mobility \u00b7 3 min",
+              "exercises": [
+                {
+                  "id": "w4-off1-cat",
+                  "name": "Cat-camel",
+                  "description": "Slow spine flow",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=XCIu2A_vwOs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Day B - Left Knee Rebuild + Glutes + Calves (30 min)",
+          "blocks": [
+            {
+              "name": "1. Warm-up \u00b7 3 min",
+              "exercises": [
+                {
+                  "id": "w4-b-bw",
+                  "name": "Backward treadmill walk",
+                  "description": "0% incline, 1.0-1.5 mph",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=kQvm1_KQ2Jg"
+                }
+              ]
+            },
+            {
+              "name": "2. Left Quad Rebuild \u00b7 rest 60s \u00b7 14 min",
+              "exercises": [
+                {
+                  "id": "w4-b-ext",
+                  "name": "Single-leg leg extension hold",
+                  "description": "Left first, hold then slow reps",
+                  "sets": 3,
+                  "holdSeconds": 30,
+                  "videoUrl": "https://www.youtube.com/watch?v=bi7mmkPuboc"
+                },
+                {
+                  "id": "w4-b-tke",
+                  "name": "Cable TKE",
+                  "description": "Left first, squeeze quad straight",
+                  "sets": 3,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=6fVeH7GljLY"
+                },
+                {
+                  "id": "w4-b-curl",
+                  "name": "Seated leg curl",
+                  "description": "Slow lower, left side first",
+                  "sets": 3,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=PttfLAlB2aY"
+                }
+              ]
+            },
+            {
+              "name": "3. Glutes + Calves \u00b7 rest 60s \u00b7 10 min",
+              "exercises": [
+                {
+                  "id": "w4-b-thrust",
+                  "name": "Hip thrust",
+                  "description": "Ribs down, squeeze glutes",
+                  "sets": 3,
+                  "reps": 12,
+                  "videoUrl": "https://www.youtube.com/watch?v=SEdqd1n0cvg"
+                },
+                {
+                  "id": "w4-b-bentcalf",
+                  "name": "Bent-knee calf raise",
+                  "description": "Knees soft, slow full range",
+                  "sets": 3,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=e-mDi43XaPE"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Off Day - Zone 2 Cardio (optional, 30 min)",
+          "blocks": [
+            {
+              "name": "1. Zone 2 \u00b7 27 min \u00b7 no running",
+              "exercises": [
+                {
+                  "id": "w4-off2-walk",
+                  "name": "Incline treadmill walk",
+                  "description": "4-6% incline, 2.8-3.0 mph",
+                  "minutes": 27,
+                  "videoUrl": "https://www.youtube.com/watch?v=xVhOZegjARA"
+                },
+                {
+                  "id": "w4-off2-pel",
+                  "name": "Peloton ride (instead)",
+                  "description": "Easy pace, can talk",
+                  "minutes": 27,
+                  "videoUrl": "https://www.youtube.com/watch?v=Cf34kuNukCU"
+                }
+              ]
+            },
+            {
+              "name": "2. Easy Mobility \u00b7 3 min",
+              "exercises": [
+                {
+                  "id": "w4-off2-cat",
+                  "name": "Cat-camel",
+                  "description": "Slow spine flow",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=XCIu2A_vwOs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Day C - Core + Right Hip + Ankles (30 min)",
+          "blocks": [
+            {
+              "name": "1. Warm-up \u00b7 6 min",
+              "exercises": [
+                {
+                  "id": "w4-c-bird",
+                  "name": "McGill Bird Dog",
+                  "description": "Brace, hips stay level",
+                  "sets": 3,
+                  "reps": 8,
+                  "videoUrl": "https://www.youtube.com/watch?v=UZkrkfL0sT0"
+                },
+                {
+                  "id": "w4-c-clam",
+                  "name": "Side-lying clamshell",
+                  "description": "Feet together, hips stacked",
+                  "sets": 3,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=O2KPabIoPPk"
+                }
+              ]
+            },
+            {
+              "name": "2. Core + Right Hip \u00b7 rest 45s \u00b7 12 min",
+              "exercises": [
+                {
+                  "id": "w4-c-plank",
+                  "name": "Forearm plank",
+                  "description": "Brace, squeeze glutes, breathe",
+                  "sets": 1,
+                  "holdSeconds": 90,
+                  "videoUrl": "https://www.youtube.com/watch?v=mH5Sfb_KTGg"
+                },
+                {
+                  "id": "w4-c-fig4",
+                  "name": "Supine figure-4 stretch",
+                  "description": "Right side, gentle, no knee twist",
+                  "sets": 2,
+                  "holdSeconds": 45,
+                  "videoUrl": "https://www.youtube.com/watch?v=eGqbnFII3J8"
+                }
+              ]
+            },
+            {
+              "name": "3. Ankle Stability \u00b7 rest 45s \u00b7 9 min",
+              "exercises": [
+                {
+                  "id": "w4-c-tib",
+                  "name": "Tibialis raise",
+                  "description": "Back on wall, lift toes up",
+                  "sets": 3,
+                  "reps": 15,
+                  "videoUrl": "https://www.youtube.com/watch?v=i5ZNerGK5qs"
+                },
+                {
+                  "id": "w4-c-disc",
+                  "name": "Balance-disc single-leg hold",
+                  "description": "Soft knee, near wall",
+                  "sets": 3,
+                  "holdSeconds": 40,
+                  "videoUrl": "https://www.youtube.com/watch?v=uHXSwK6Ux5k"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "day": "Off Day - Zone 2 Cardio (optional, 30 min)",
+          "blocks": [
+            {
+              "name": "1. Zone 2 \u00b7 27 min \u00b7 no running",
+              "exercises": [
+                {
+                  "id": "w4-off3-walk",
+                  "name": "Incline treadmill walk",
+                  "description": "4-6% incline, 2.8-3.0 mph",
+                  "minutes": 27,
+                  "videoUrl": "https://www.youtube.com/watch?v=xVhOZegjARA"
+                },
+                {
+                  "id": "w4-off3-pel",
+                  "name": "Peloton ride (instead)",
+                  "description": "Easy pace, can talk",
+                  "minutes": 27,
+                  "videoUrl": "https://www.youtube.com/watch?v=Cf34kuNukCU"
+                }
+              ]
+            },
+            {
+              "name": "2. Easy Mobility \u00b7 3 min",
+              "exercises": [
+                {
+                  "id": "w4-off3-cat",
+                  "name": "Cat-camel",
+                  "description": "Slow spine flow",
+                  "minutes": 2,
+                  "videoUrl": "https://www.youtube.com/watch?v=XCIu2A_vwOs"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

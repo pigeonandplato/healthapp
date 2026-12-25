@@ -36,6 +36,15 @@ import {
   LifeCoachDay,
 } from "./lifeCoachSeedData";
 import {
+  allRebuildExercises,
+  getRebuildBlocks,
+  REBUILD_DEFAULT_START,
+  REBUILD_PROGRAM_ID,
+  REBUILD_TOTAL_WEEKS,
+  REBUILD_WEEK_ORDER,
+  RebuildDay,
+} from "./rebuild2027SeedData";
+import {
   allAdhdExercises,
   getAdhdBlocksForWeekAndKneeDay,
   adhdPhaseForWeek,
@@ -83,6 +92,13 @@ export const AVAILABLE_PROGRAMS: ProgramInfo[] = [
     name: "Life Coach",
     description: "Shred v7 · 45-min ADHD-fun circuits · Mon–Fri · hotel days Dec 3–20",
     icon: "🧭",
+  },
+  {
+    id: REBUILD_PROGRAM_ID,
+    type: "rebuild",
+    name: "2027 Rebuild",
+    description: "Q1 phase 1 · 30 min · Mon/Wed/Fri + optional cardio between · 4 weeks",
+    icon: "🏗️",
   },
 ];
 
@@ -434,6 +450,7 @@ export async function getAllExercises(): Promise<Exercise[]> {
     ...allChachaExercises,
     ...allStrongExercises,
     ...allLifeCoachExercises,
+    ...allRebuildExercises,
   ];
   const customRows = await getCustomProgram();
   if (customRows) {
@@ -456,7 +473,8 @@ export async function getExerciseById(id: string): Promise<Exercise | undefined>
     allAdhdExercises.find((ex) => ex.id === id) ||
     allChachaExercises.find((ex) => ex.id === id) ||
     allStrongExercises.find((ex) => ex.id === id) ||
-    allLifeCoachExercises.find((ex) => ex.id === id)
+    allLifeCoachExercises.find((ex) => ex.id === id) ||
+    allRebuildExercises.find((ex) => ex.id === id)
   );
 }
 
@@ -491,6 +509,7 @@ const GYM_PROGRAM_START_DATE_KEY = "gymProgramStartDate";
 const CHACHA_PROGRAM_START_DATE_KEY = "chachaProgramStartDate";
 const STRONG_PROGRAM_START_DATE_KEY = "strongProgramStartDate";
 const LIFE_COACH_PROGRAM_START_DATE_KEY = "lifeCoachProgramStartDate";
+const REBUILD_PROGRAM_START_DATE_KEY = "rebuildProgramStartDate";
 const ADHD_PROGRAM_START_DATE_KEY = "adhdProgramStartDate";
 const CUSTOM_PROGRAM_KEY = "custom_program";
 const CUSTOM_PROGRAM_NAME_KEY = "custom_program_name";
@@ -500,7 +519,7 @@ export async function getActiveProgram(): Promise<ProgramType> {
   const value = await getSetting(ACTIVE_PROGRAM_KEY);
   let resolved: ProgramType = "adhd";
 
-  if (value === "gym" || value === "adhd" || value === "chacha" || value === "strong" || value === "lifecoach") {
+  if (value === "gym" || value === "adhd" || value === "chacha" || value === "strong" || value === "lifecoach" || value === "rebuild") {
     resolved = value;
   } else if (value === "custom") {
     resolved = (await hasCustomProgram()) ? "custom" : "adhd";
@@ -793,6 +812,47 @@ export async function getLifeCoachWorkoutByDate(date: string): Promise<WorkoutDa
     date,
     blocks: getLifeCoachBlocksForDay(day),
     program: meta,
+  };
+}
+
+export async function getRebuildProgramStartDate(): Promise<string> {
+  const existing = await getSetting(REBUILD_PROGRAM_START_DATE_KEY);
+  if (existing) return existing;
+  // Selected before 2027 begins: week 1 is the first Monday of January.
+  const today = toLocalDateString(new Date());
+  const start = today < REBUILD_DEFAULT_START ? REBUILD_DEFAULT_START : today;
+  await saveSetting(REBUILD_PROGRAM_START_DATE_KEY, start);
+  return start;
+}
+
+export async function setRebuildProgramStartDate(startDate: string): Promise<void> {
+  await saveSetting(REBUILD_PROGRAM_START_DATE_KEY, startDate);
+  await clearWorkoutCache();
+}
+
+/** 2027 Rebuild: Mon/Wed/Fri train A/B/C, Tue/Thu/Sat are optional cardio, Sunday is rest. */
+export function getRebuildDayForDate(dateIso: string): RebuildDay | null {
+  const [y, m, d] = dateIso.split("-").map(Number);
+  const dow = new Date(y, m - 1, d).getDay();
+  return dow === 0 ? null : REBUILD_WEEK_ORDER[dow - 1];
+}
+
+export async function getRebuildWorkoutByDate(date: string): Promise<WorkoutDay | null> {
+  const day = getRebuildDayForDate(date);
+  if (!day) return null;
+
+  const startDate = await getRebuildProgramStartDate();
+  const [y1, m1, d1] = date.split("-").map(Number);
+  const [y2, m2, d2] = startDate.split("-").map(Number);
+  // UTC keeps every day exactly 24h, so daylight saving can't shift the week.
+  const days = (Date.UTC(y1, m1 - 1, d1) - Date.UTC(y2, m2 - 1, d2)) / (1000 * 60 * 60 * 24);
+  const week = Math.min(Math.max(1, Math.floor(days / 7) + 1), REBUILD_TOTAL_WEEKS);
+
+  return {
+    id: `rebuild-workout-${date}`,
+    date,
+    blocks: getRebuildBlocks(week, day),
+    program: { planId: REBUILD_PROGRAM_ID, startDate, week, phase: "P1", phaseWeek: week, day },
   };
 }
 
@@ -1137,7 +1197,7 @@ async function getArchivedKeys(): Promise<string[]> {
 /** Built-in program types that are archived (custom plans are tracked per plan). */
 export async function getArchivedProgramTypes(): Promise<ProgramType[]> {
   const keys = await getArchivedKeys();
-  return keys.filter((k): k is ProgramType => ["gym", "adhd", "chacha", "strong", "lifecoach"].includes(k));
+  return keys.filter((k): k is ProgramType => ["gym", "adhd", "chacha", "strong", "lifecoach", "rebuild"].includes(k));
 }
 
 export async function getAvailablePrograms(): Promise<ProgramInfo[]> {
