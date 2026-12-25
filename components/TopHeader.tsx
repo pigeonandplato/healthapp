@@ -9,8 +9,6 @@ const menuItems = [
   { href: "/today", label: "Today's Workout", icon: "🏠" },
   { href: "/schedule", label: "Schedule", icon: "📅" },
   { href: "/progress", label: "Progress", icon: "📊" },
-  { href: "/diet", label: "Blueprint", icon: "📋" },
-  { href: "/habits", label: "Habits", icon: "💡" },
   { href: "/program", label: "Program Overview", icon: "📈" },
   { href: "/settings", label: "Settings", icon: "⚙️" },
   { href: "/help", label: "Help & Setup", icon: "❓" },

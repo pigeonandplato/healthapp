@@ -6,9 +6,6 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { WorkoutDay, ViewMode, ProgramType, ProgramMeta } from "@/lib/types";
 import {
-  getCompletionsByDate,
-  getAllCompletions,
-  getYouTubeVideo,
   getActiveProgram,
   getGymWorkoutByDate,
   getGymDayForDate,
@@ -20,30 +17,19 @@ import {
   getLifeCoachDayForDate,
   getRebuildWorkoutByDate,
   getAdhdWorkoutByDate,
+  getCompletionsByDateRange,
   getCustomWorkoutByDate,
+  getCustomTrainingWeekdays,
   getCustomProgramName,
-  saveYouTubeVideo,
-  getSeenAchievements,
-  setSeenAchievements,
-  getLastSeenLevel,
-  setLastSeenLevel,
   maybeMigrateChachaVideoSeedVersion,
 } from "@/lib/db";
-import { calculateStreak } from "@/lib/streak";
-import {
-  computeCommitmentStats,
-  computeAchievements,
-  pickNewlyEarned,
-  earnedIds,
-  CommitmentStats,
-} from "@/lib/gamification";
-import { Milestone } from "@/lib/progress";
 // Core view — loaded eagerly (always needed above the fold)
 import ChecklistView from "@/components/ChecklistView";
 import StickyProgressBar from "@/components/StickyProgressBar";
 import DayNavigator from "@/components/DayNavigator";
 import { StatsSkeleton } from "@/components/SkeletonLoader";
-import { isValidIsoDate, parseLocalDate as parseIsoDate } from "@/lib/dates";
+import { addDays, dateOnOrBeforeWeekday, isValidIsoDate, parseLocalDate as parseIsoDate } from "@/lib/dates";
+import { getGoalWeekdays } from "@/lib/workoutNavigation";
 import { CHACHA_DAY_LABELS } from "@/lib/chachaSeedData";
 import { STRONG_DAY_LABELS } from "@/lib/strongMusclesSeedData";
 import { LIFE_COACH_DAY_LABELS } from "@/lib/lifeCoachSeedData";
@@ -52,11 +38,7 @@ import { REBUILD_DAY_LABELS } from "@/lib/rebuild2027SeedData";
 // Heavy components deferred until after first paint
 const CoachView = dynamic(() => import("@/components/CoachView"), { ssr: false });
 const FocusView = dynamic(() => import("@/components/FocusView"), { ssr: false });
-const StatsCard = dynamic(() => import("@/components/StatsCard"), { ssr: false });
-const WeeklyRecap = dynamic(() => import("@/components/WeeklyRecap"), { ssr: false });
-const MilestoneCelebration = dynamic(() => import("@/components/MilestoneCelebration"), { ssr: false });
 const DatePicker = dynamic(() => import("@/components/DatePicker"), { ssr: false });
-const YouTubeVideoEditor = dynamic(() => import("@/components/YouTubeVideoEditor"), { ssr: false });
 
 function toLocalDateString(date: Date): string {
   const year = date.getFullYear();
@@ -111,18 +93,15 @@ function TodayPageContent() {
   const [workout, setWorkout] = useState<WorkoutDay | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode | null>(null);
   const [loading, setLoading] = useState(true);
-  const [streak, setStreak] = useState(0);
   const [completedCount, setCompletedCount] = useState(0);
   const [totalExercises, setTotalExercises] = useState(0);
   const [programMeta, setProgramMeta] = useState<ProgramMeta | null>(null);
-  const [youtubeVideo, setYoutubeVideo] = useState<string | null>(null);
-  const [isEditingVideo, setIsEditingVideo] = useState(false);
-  const [showVideoCard, setShowVideoCard] = useState(false);
   const [activeProgram, setActiveProgramState] = useState<ProgramType>("adhd");
   const [customName, setCustomName] = useState("My Custom Program");
   const [isRestDay, setIsRestDay] = useState(false);
-  const [commitment, setCommitment] = useState<CommitmentStats | null>(null);
-  const [celebrations, setCelebrations] = useState<Milestone[]>([]);
+  // Weekly goal: which weekdays are workouts, and which other days this week are done.
+  const [goalWeekdays, setGoalWeekdays] = useState<number[]>([]);
+  const [otherDaysDone, setOtherDaysDone] = useState<string[]>([]);
 
   const allowedViews: ViewMode[] = activeProgram === "adhd" ? ["focus", "checklist", "coach"] : ["checklist", "coach"];
 
@@ -151,7 +130,6 @@ function TodayPageContent() {
       setSelectedDateState(initialDateParam);
     }
   }, [initialDateParam]);
-  const defaultView: ViewMode = activeProgram === "adhd" ? "focus" : "checklist";
 
   useEffect(() => {
     let cancelled = false;
@@ -215,33 +193,10 @@ function TodayPageContent() {
         if (cancelled) return;
         setWorkout(selectedWorkout || null);
 
-        if (selectedWorkout) {
-          const trackableIds = selectedWorkout.blocks.flatMap((b) =>
-            b.exercises.filter((ex) => ex.category !== "Guidance").map((ex) => ex.id)
-          );
-          const trackableSet = new Set(trackableIds);
-          setTotalExercises(trackableIds.length);
-
-          const completions = await getCompletionsByDate(loadId);
-          if (cancelled) return;
-          const completed = completions.filter((c) => c.completed && trackableSet.has(c.exerciseId)).length;
-          setCompletedCount(completed);
-        } else {
-          setTotalExercises(0);
-          setCompletedCount(0);
-        }
-
-        const currentStreak = await calculateStreak();
-        if (cancelled) return;
-        setStreak(currentStreak);
-
-        refreshCommitment();
-
         setProgramMeta(selectedWorkout?.program ?? null);
-
-        const videoUrl = await getYouTubeVideo();
-        if (cancelled) return;
-        setYoutubeVideo(videoUrl);
+        // The workout view loads its own check-offs and reports the counts back.
+        setTotalExercises(0);
+        setCompletedCount(0);
       } catch (error) {
         console.error("Failed to load workout:", error);
       } finally {
@@ -255,64 +210,30 @@ function TodayPageContent() {
     };
   }, [selectedDate]);
 
-  const refreshCommitment = useCallback(async () => {
-    try {
-      const all = await getAllCompletions();
-      const stats = computeCommitmentStats(all);
-      setCommitment(stats);
+  // Weekly count loads separately so it never holds up the workout.
+  useEffect(() => {
+    if (loading) return; // the active program isn't known yet
+    let cancelled = false;
+    const monday = dateOnOrBeforeWeekday(selectedDate, 1);
+    Promise.all([
+      getCompletionsByDateRange(monday, addDays(monday, 6)),
+      activeProgram === "custom" ? getCustomTrainingWeekdays() : getGoalWeekdays(activeProgram),
+    ])
+      .then(([completions, weekdays]) => {
+        if (cancelled) return;
+        setOtherDaysDone([...new Set(completions.map((c) => c.date))].filter((d) => d !== selectedDate));
+        setGoalWeekdays(weekdays);
+      })
+      .catch((error) => console.error("Failed to load weekly count:", error));
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedDate, activeProgram, loading]);
 
-      const pending: Milestone[] = [];
-
-      const prevLevel = await getLastSeenLevel();
-      if (prevLevel === null) {
-        await setLastSeenLevel(stats.level.level);
-      } else if (stats.level.level > prevLevel) {
-        pending.push({
-          type: "workouts",
-          value: stats.level.level,
-          title: `Level ${stats.level.level}!`,
-          description: `You're now "${stats.level.title}". Keep stacking wins.`,
-          emoji: "⭐️",
-          achieved: true,
-        });
-        await setLastSeenLevel(stats.level.level);
-      }
-
-      const achievements = computeAchievements(stats);
-      const seen = await getSeenAchievements();
-      if (seen === null) {
-        await setSeenAchievements(earnedIds(achievements));
-      } else {
-        const fresh = pickNewlyEarned(achievements, seen);
-        if (fresh.length > 0) {
-          await setSeenAchievements([...seen, ...fresh.map((a) => a.id)]);
-          fresh.forEach((a) => {
-            pending.push({
-              type: "workouts",
-              value: 0,
-              title: a.title,
-              description: a.description,
-              emoji: a.emoji,
-              achieved: true,
-            });
-          });
-        }
-      }
-
-      if (pending.length > 0) setCelebrations((c) => [...c, ...pending]);
-    } catch (e) {
-      console.error("Failed to refresh commitment stats:", e);
-    }
+  const handleProgressChange = useCallback((completed: number, total: number) => {
+    setCompletedCount(completed);
+    setTotalExercises(total);
   }, []);
-
-  const handleProgressChange = useCallback(
-    (completed: number, total: number) => {
-      setCompletedCount(completed);
-      setTotalExercises(total);
-      refreshCommitment();
-    },
-    [refreshCommitment]
-  );
 
   const handleViewChange = (view: ViewMode) => {
     setViewMode(view);
@@ -346,6 +267,10 @@ function TodayPageContent() {
     }
     return undefined;
   };
+
+  // The selected day uses the live count, so the tile updates as you check things off.
+  const weekDatesDone = completedCount > 0 ? [...otherDaysDone, selectedDate] : otherDaysDone;
+  const weekWorkoutsDone = weekDatesDone.filter((d) => goalWeekdays.includes(parseLocalDate(d).getDay())).length;
 
   const todayProgress = totalExercises > 0 ? Math.round((completedCount / totalExercises) * 100) : 0;
 
@@ -537,9 +462,6 @@ function TodayPageContent() {
 
   return (
     <div className="bg-[#F6F3E9] dark:bg-black">
-      {celebrations.length > 0 && (
-        <MilestoneCelebration milestones={celebrations} onClose={() => setCelebrations([])} />
-      )}
       <StickyProgressBar progress={todayProgress} />
 
       <section className="bg-[#F6F3E9] dark:bg-black border-b border-[#F0E9CE] dark:border-[#3D3730]">
@@ -600,41 +522,17 @@ function TodayPageContent() {
             className="mb-4"
           />
 
-          {commitment && (
-            <Link
-              href="/progress"
-              className="block mb-3 bg-white dark:bg-[#1B1714] rounded-2xl border border-[#F0E9CE] dark:border-[#3D3730] px-4 py-3 active:scale-[0.99] transition-transform"
-            >
-              <div className="flex items-center justify-between mb-2">
-                <div className="flex items-center gap-2">
-                  <span className="w-7 h-7 rounded-xl bg-[#79A98C]/10 flex items-center justify-center text-sm font-black text-[#79A98C]">
-                    {commitment.level.level}
-                  </span>
-                  <div className="leading-tight">
-                    <p className="text-sm font-bold text-[#1B1714] dark:text-white">Level {commitment.level.level}</p>
-                    <p className="text-[11px] text-[#8A7F78] -mt-0.5">{commitment.level.title}</p>
-                  </div>
-                </div>
-                <span className="text-[11px] text-[#8A7F78]">{commitment.level.xpToNextLevel} XP to next</span>
-              </div>
-              <div className="w-full h-2 rounded-full bg-[#F0E9CE] dark:bg-[#3D3730] overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-[#79A98C] transition-all duration-700"
-                  style={{ width: `${commitment.level.progressPct}%` }}
-                />
-              </div>
-            </Link>
-          )}
-
           <div className="bg-white dark:bg-[#1B1714] rounded-2xl border border-[#F0E9CE] dark:border-[#3D3730]">
             <div className="grid grid-cols-3 divide-x divide-[#F0E9CE] dark:divide-[#3D3730]">
               <div className="py-3 text-center">
-                <p className="text-xl font-bold text-[#79A98C]">{streak}</p>
-                <p className="text-[10px] font-medium text-[#8A7F78] uppercase tracking-wide mt-0.5">Streak</p>
+                <p className="text-xl font-bold text-[#79A98C]">
+                  {goalWeekdays.length > 0 ? `${weekWorkoutsDone} of ${goalWeekdays.length}` : "–"}
+                </p>
+                <p className="text-[10px] font-medium text-[#8A7F78] uppercase tracking-wide mt-0.5">Week</p>
               </div>
               <div className="py-3 text-center">
                 <p className="text-xl font-bold text-[#3E7E57]">{todayProgress}%</p>
-                <p className="text-[10px] font-medium text-[#8A7F78] uppercase tracking-wide mt-0.5">Today</p>
+                <p className="text-[10px] font-medium text-[#8A7F78] uppercase tracking-wide mt-0.5">Done</p>
               </div>
               <div className="py-3 text-center">
                 <p className="text-xl font-bold text-[#9DC1A5]">{totalMinutes}</p>
@@ -643,11 +541,6 @@ function TodayPageContent() {
             </div>
           </div>
 
-          {commitment && (
-            <div className="mt-3">
-              <WeeklyRecap completedDates={commitment.completedDates} streak={streak} />
-            </div>
-          )}
         </div>
       </section>
 
@@ -686,22 +579,6 @@ function TodayPageContent() {
 
         {activeProgram === "adhd" && (
           <Link
-            href="/habits"
-            className="mt-6 flex items-center gap-3 bg-[#79A98C]/8 hover:bg-[#79A98C]/12 rounded-2xl p-4 transition-colors"
-          >
-            <span className="text-2xl">💡</span>
-            <div className="flex-1">
-              <p className="text-sm font-semibold text-[#1B1714] dark:text-white">Fighting an urge right now?</p>
-              <p className="text-xs text-[#8A7F78]">
-                Eating out, scrolling, skipping rehab? Get an instant intervention in Habit Coach.
-              </p>
-            </div>
-            <span className="text-[#79A98C]">→</span>
-          </Link>
-        )}
-
-        {activeProgram === "adhd" && (
-          <Link
             href="/settings"
             className="mt-3 flex items-center gap-3 bg-[#79A98C]/10 hover:bg-[#79A98C]/15 rounded-2xl p-4 transition-colors"
           >
@@ -713,51 +590,6 @@ function TodayPageContent() {
             <span className="text-[#79A98C]">→</span>
           </Link>
         )}
-
-        <div className="mt-6">
-          {!showVideoCard && !youtubeVideo && !isEditingVideo ? (
-            <button
-              onClick={() => setShowVideoCard(true)}
-              className="text-sm text-[#8A7F78] hover:text-[#79A98C] transition-colors"
-            >
-              + Add a motivation video
-            </button>
-          ) : (
-            <div className="bg-white dark:bg-[#1B1714] rounded-2xl p-4 border border-[#F0E9CE] dark:border-[#3D3730]">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-sm font-semibold text-[#1B1714] dark:text-white">💪 Stay Motivated</h3>
-                {youtubeVideo && !isEditingVideo && (
-                  <button
-                    onClick={() => setIsEditingVideo(true)}
-                    className="text-xs text-[#79A98C] font-medium px-3 py-1 rounded-lg hover:bg-[#79A98C]/10 transition-all"
-                  >
-                    Edit
-                  </button>
-                )}
-              </div>
-              {isEditingVideo || !youtubeVideo ? (
-                <YouTubeVideoEditor
-                  initialUrl={youtubeVideo || ""}
-                  onSave={async (url) => {
-                    await saveYouTubeVideo(url);
-                    setYoutubeVideo(url);
-                    setIsEditingVideo(false);
-                  }}
-                />
-              ) : (
-                <div className="aspect-video rounded-xl overflow-hidden bg-[#F0E9CE] dark:bg-[#3D3730]">
-                  <iframe
-                    src={youtubeVideo}
-                    title="Motivation Video"
-                    className="w-full h-full"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                </div>
-              )}
-            </div>
-          )}
-        </div>
       </main>
     </div>
   );

@@ -9,6 +9,11 @@ export function getTrainingWeekdays(program: ProgramType): number[] {
   return [0, 1, 2, 3, 4, 5, 6];
 }
 
+/** Weekdays that count toward the weekly workout goal (optional cardio doesn't). */
+export function getGoalWeekdays(program: ProgramType): number[] {
+  return program === "rebuild" ? [1, 3, 5] : getTrainingWeekdays(program);
+}
+
 function findTrainingDate(fromIso: string, trainingDows: number[], direction: 1 | -1): string {
   if (trainingDows.length === 7) return addDays(fromIso, direction);
 

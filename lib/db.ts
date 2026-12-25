@@ -109,10 +109,12 @@ function toLocalDateString(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-// Helper to get current user ID
+// Helper to get current user ID.
+// getSession() reads the locally stored session; getUser() would make a network
+// request every time. Row-level security still checks the token on every query.
 async function getUserId(): Promise<string | null> {
-  const { data: { user } } = await supabase.auth.getUser();
-  return user?.id ?? null;
+  const { data: { session } } = await supabase.auth.getSession();
+  return session?.user.id ?? null;
 }
 
 // ============================================
@@ -268,18 +270,86 @@ export async function getCompletionsByDateRange(startDate: string, endDate: stri
 // SETTINGS - Synced to Supabase (per user)
 // ============================================
 
+// Program settings are read many times per screen (Schedule needs them for every
+// day shown), so they are kept in memory briefly. Only these keys are cached; the
+// short lifetime picks up changes made on another device.
+const CACHED_SETTING_KEYS = [
+  "activeProgram",
+  "archived_programs",
+  "custom_plans",
+  "active_custom_plan_id",
+  "custom_program",
+  "custom_program_name",
+  "customProgramStartDate",
+  "gymProgramStartDate",
+  "chachaProgramStartDate",
+  "strongProgramStartDate",
+  "lifeCoachProgramStartDate",
+  "rebuildProgramStartDate",
+  "adhdProgramStartDate",
+];
+const SETTING_CACHE_MS = 30_000;
+const NO_ROW = "PGRST116"; // PostgREST: .single() matched nothing
+
+const settingCache = new Map<string, { value: any; expires: number }>();
+let settingsLoad: { userId: string; done: Promise<void> } | null = null;
+
+function cacheSetting(id: string, value: any): void {
+  settingCache.set(id, { value, expires: Date.now() + SETTING_CACHE_MS });
+}
+
+function readCachedSetting(id: string): { value: any } | undefined {
+  const hit = settingCache.get(id);
+  return hit && hit.expires > Date.now() ? hit : undefined;
+}
+
+/** Load every cached program setting in one request. Concurrent callers share it. */
+async function loadProgramSettings(userId: string): Promise<void> {
+  if (settingsLoad?.userId === userId) return settingsLoad.done;
+
+  const run = async () => {
+    const ids = CACHED_SETTING_KEYS.map((k) => `${userId}-${k}`);
+    // A save that lands while this request is in flight is newer than its result.
+    const before = new Map(ids.map((id) => [id, settingCache.get(id)]));
+    const { data, error } = await supabase.from("settings").select("id, value").in("id", ids);
+    if (error || !data) return; // getSetting falls back to a single read
+    const found = new Map(data.map((row) => [row.id as string, row.value]));
+    ids.forEach((id) => {
+      if (settingCache.get(id) === before.get(id)) cacheSetting(id, found.get(id));
+    });
+  };
+  const load = { userId, done: run() };
+  settingsLoad = load;
+  try {
+    await load.done;
+  } finally {
+    if (settingsLoad === load) settingsLoad = null;
+  }
+}
+
 export async function getSetting(key: string): Promise<any> {
   const userId = await getUserId();
   if (!userId) return undefined;
 
   const id = `${userId}-${key}`;
+  const cacheable = CACHED_SETTING_KEYS.includes(key);
+  if (cacheable) {
+    if (!readCachedSetting(id)) await loadProgramSettings(userId);
+    const hit = readCachedSetting(id);
+    if (hit) return hit.value;
+  }
+
   const { data, error } = await supabase
     .from("settings")
     .select("value")
     .eq("id", id)
     .single();
-  
-  if (error || !data) return undefined;
+
+  if (error || !data) {
+    if (cacheable && error?.code === NO_ROW) cacheSetting(id, undefined);
+    return undefined;
+  }
+  if (cacheable) cacheSetting(id, data.value);
   return data.value;
 }
 
@@ -288,11 +358,14 @@ export async function saveSetting(key: string, value: any): Promise<void> {
   if (!userId) return;
 
   const id = `${userId}-${key}`;
+  const cacheable = CACHED_SETTING_KEYS.includes(key);
+  if (cacheable) cacheSetting(id, value);
   const { error } = await supabase
     .from("settings")
     .upsert({ id, user_id: userId, key, value });
-  
+
   if (error) {
+    if (cacheable) settingCache.delete(id); // don't show a value that wasn't stored
     console.error("Error saving setting:", error);
   }
 }
@@ -1115,6 +1188,16 @@ export function describeCustomSchedule(rows: CustomProgramRow[]): string {
   return letters.map((l) => LETTER_TO_SHORT[l] ?? l).join(" / ");
 }
 
+/** Weekdays (0=Sun … 6=Sat) the active custom plan trains. */
+export async function getCustomTrainingWeekdays(): Promise<number[]> {
+  const rows = await getCustomProgram();
+  if (!rows) return [];
+  // 2024-01-07 is a Sunday, so 07–13 covers one full week.
+  return [0, 1, 2, 3, 4, 5, 6].filter(
+    (dow) => getCustomDayForDate(rows, `2024-01-${String(7 + dow).padStart(2, "0")}`).isTrainingDay
+  );
+}
+
 export async function getCustomWorkoutByDate(date: string): Promise<WorkoutDay | null> {
   const plan = await getActiveCustomPlan();
   if (!plan) return null;
@@ -1385,8 +1468,8 @@ export async function maybeMigrateChachaVideoSeedVersion(): Promise<void> {
 
 // Helper to get current user email
 export async function getUserEmail(): Promise<string | null> {
-  const { data: { user } } = await supabase.auth.getUser();
-  return user?.email ?? null;
+  const { data: { session } } = await supabase.auth.getSession();
+  return session?.user.email ?? null;
 }
 
 // ============================================

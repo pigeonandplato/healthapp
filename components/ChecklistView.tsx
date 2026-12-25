@@ -266,7 +266,7 @@ export default function ChecklistView({ workout, onProgressChange, onOpenDetailV
           </span>
           <div>
             <p className="text-sm font-bold text-[#3E7E57]">All {total} done — great work</p>
-            <p className="text-xs text-[#8A7F78] mt-0.5">Your streak is safe. See you tomorrow.</p>
+            <p className="text-xs text-[#8A7F78] mt-0.5">Workout complete. Rest up for the next one.</p>
           </div>
         </div>
       )}
