@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "./supabase";
+import { clearSnapshots, hasStoredLogin } from "./offline";
 
 interface AuthContextType {
   user: User | null;
@@ -35,8 +36,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState<boolean>(() => readCachedUser() === null);
 
   useEffect(() => {
-    // Get initial session
-    supabase.auth.getSession().then(({ data: { session } }) => {
+    const apply = (session: Session | null) => {
+      // With no signal an expired login can't refresh and comes back empty. The
+      // login is still stored, so stay signed in and let it refresh later.
+      if (!session && readCachedUser() && hasStoredLogin()) {
+        setLoading(false);
+        return;
+      }
       setSession(session);
       const u = session?.user ?? null;
       setUser(u);
@@ -46,22 +52,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         localStorage.removeItem(SESSION_CACHE_KEY);
       }
       setLoading(false);
-    });
+    };
+
+    // Get initial session
+    supabase.auth.getSession().then(({ data: { session } }) => apply(session));
 
     // Listen for auth changes
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        setSession(session);
-        const u = session?.user ?? null;
-        setUser(u);
-        if (u) {
-          localStorage.setItem(SESSION_CACHE_KEY, JSON.stringify(u));
-        } else {
-          localStorage.removeItem(SESSION_CACHE_KEY);
-        }
-        setLoading(false);
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_OUT") {
+        localStorage.removeItem(SESSION_CACHE_KEY);
+        clearSnapshots();
       }
-    );
+      apply(session);
+    });
 
     return () => subscription.unsubscribe();
   }, []);

@@ -51,6 +51,28 @@ import {
   ADHD_PROGRAM_ID,
 } from "./adhdSeedData";
 import { supabase } from "./supabase";
+import { addDays } from "./dates";
+import {
+  applyRows,
+  cachedUserId,
+  CompletionRow,
+  flushOutbox,
+  forgetPending,
+  hasStoredLogin,
+  isOffline,
+  LiftLog,
+  NO_CONNECTION,
+  pendingRows,
+  pruneSnapshots,
+  queueCompletion,
+  readDay,
+  readLiftLogs,
+  readSettingsSnapshot,
+  runQuery,
+  writeDay,
+  writeLiftLogs,
+  writeSettingsSnapshot,
+} from "./offline";
 import { normalizeYoutubeEmbedUrl } from "./youtube";
 import { openDB, DBSchema, IDBPDatabase } from 'idb';
 
@@ -112,15 +134,38 @@ function toLocalDateString(date: Date): string {
 // Helper to get current user ID.
 // getSession() reads the locally stored session; getUser() would make a network
 // request every time. Row-level security still checks the token on every query.
+// With no signal an expired login can't refresh, so fall back to the last known user.
 async function getUserId(): Promise<string | null> {
-  const { data: { session } } = await supabase.auth.getSession();
-  return session?.user.id ?? null;
+  const cached = cachedUserId();
+  if (cached && isOffline()) return cached;
+
+  const fromSession = supabase.auth.getSession().then(
+    ({ data: { session } }) => session?.user.id ?? (hasStoredLogin() ? cached : null),
+    () => cached
+  );
+  if (!cached) return fromSession;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const slow = new Promise<string>((resolve) => {
+    timer = setTimeout(() => resolve(cached), 3000);
+  });
+  return Promise.race([fromSession, slow]).finally(() => clearTimeout(timer));
 }
 
 // ============================================
 // COMPLETIONS - Synced to Supabase (per user)
 // ============================================
 
+const sendCompletion = (row: CompletionRow) => supabase.from("completions").upsert(row);
+
+/** Send any check-offs still waiting on this device. */
+export async function syncPendingCompletions(): Promise<void> {
+  const userId = await getUserId();
+  if (!userId) return;
+  pruneSnapshots();
+  await flushOutbox(userId, sendCompletion);
+}
+
+/** Saved on this device right away, then sent to the server in the background. */
 export async function saveCompletion(
   exerciseId: string,
   date: string,
@@ -133,25 +178,39 @@ export async function saveCompletion(
   const userId = await getUserId();
   if (!userId) return;
 
-  const id = `${userId}-${exerciseId}-${date}`;
-  const { error } = await supabase
-    .from("completions")
-    .upsert({
-      id,
-      user_id: userId,
-      exercise_id: exerciseId,
-      date,
-      completed,
-      notes,
-      weight,
-      reps,
-      sets,
-      completed_at: completed ? new Date().toISOString() : null,
-    });
-  
-  if (error) {
-    console.error("Error saving completion:", error);
+  const row: CompletionRow = {
+    id: `${userId}-${exerciseId}-${date}`,
+    user_id: userId,
+    exercise_id: exerciseId,
+    date,
+    completed,
+    notes,
+    weight,
+    reps,
+    sets,
+    completed_at: completed ? new Date().toISOString() : null,
+  };
+
+  if (queueCompletion(row)) {
+    void flushOutbox(userId, sendCompletion);
+    return;
   }
+  // This device can't store anything, so send it directly.
+  const { error } = await runQuery(sendCompletion(row));
+  if (error) console.error("Error saving completion:", error);
+}
+
+function toCompletion(c: CompletionRow): ExerciseCompletion {
+  return {
+    exerciseId: c.exercise_id,
+    date: c.date,
+    completed: c.completed,
+    notes: c.notes ?? undefined,
+    completedAt: c.completed_at ?? undefined,
+    weight: c.weight ?? undefined,
+    reps: c.reps ?? undefined,
+    sets: c.sets ?? undefined,
+  };
 }
 
 export async function getCompletion(exerciseId: string, date: string): Promise<ExerciseCompletion | undefined> {
@@ -183,24 +242,46 @@ export async function getCompletionsByDate(date: string): Promise<ExerciseComple
   const userId = await getUserId();
   if (!userId) return [];
 
-  const { data, error } = await supabase
-    .from("completions")
-    .select("*")
-    .eq("user_id", userId)
-    .eq("date", date);
-  
-  if (error || !data) return [];
-  
-  return data.map((c) => ({
-    exerciseId: c.exercise_id,
-    date: c.date,
-    completed: c.completed,
-    notes: c.notes,
-    completedAt: c.completed_at,
-    weight: c.weight,
-    reps: c.reps,
-    sets: c.sets,
-  }));
+  const saved = readDay(userId, date);
+  const isDay = (d: string) => d === date;
+  // Taken before and after the request: a save may finish while it's in flight.
+  const before = pendingRows(userId, isDay);
+  const { data, error } = await runQuery(
+    supabase.from("completions").select("*").eq("user_id", userId).eq("date", date),
+    saved ? 4000 : undefined
+  );
+  if (error || !data) return (readDay(userId, date) ?? []).map(toCompletion);
+
+  const rows = applyRows(applyRows(data, before), pendingRows(userId, isDay));
+  writeDay(userId, date, rows);
+  return rows.map(toCompletion);
+}
+
+/** Most recent weight logged for each exercise before `beforeDate`. */
+export async function getLastLifts(exerciseIds: string[], beforeDate: string): Promise<Record<string, LiftLog>> {
+  const userId = await getUserId();
+  if (!userId || exerciseIds.length === 0) return {};
+
+  const { data, error } = await runQuery(
+    supabase
+      .from("completions")
+      .select("exercise_id, date, weight, reps, sets")
+      .eq("user_id", userId)
+      .in("exercise_id", exerciseIds)
+      .lt("date", beforeDate)
+      .gt("weight", 0)
+      .order("date", { ascending: false })
+      .limit(300),
+    6000
+  );
+  if (error || !data) return readLiftLogs(userId);
+
+  const logs: Record<string, LiftLog> = {};
+  for (const r of data) {
+    logs[r.exercise_id] ??= { date: r.date, weight: r.weight, reps: r.reps ?? undefined, sets: r.sets ?? undefined };
+  }
+  writeLiftLogs(userId, logs);
+  return logs;
 }
 
 export async function deleteCompletion(exerciseId: string, date: string): Promise<void> {
@@ -212,6 +293,7 @@ export async function deleteCompletion(exerciseId: string, date: string): Promis
     .from("completions")
     .delete()
     .eq("id", id);
+  forgetPending(userId, id);
   
   if (error) {
     console.error("Error deleting completion:", error);
@@ -246,24 +328,30 @@ export async function getCompletionsByDateRange(startDate: string, endDate: stri
   const userId = await getUserId();
   if (!userId) return [];
 
-  const { data, error } = await supabase
-    .from("completions")
-    .select("*")
-    .eq("user_id", userId)
-    .eq("completed", true)
-    .gte("date", startDate)
-    .lte("date", endDate)
-    .order("date", { ascending: true });
-  
-  if (error || !data) return [];
-  
-  return data.map((c) => ({
-    exerciseId: c.exercise_id,
-    date: c.date,
-    completed: c.completed,
-    notes: c.notes,
-    completedAt: c.completed_at,
-  }));
+  const inRange = (d: string) => d >= startDate && d <= endDate;
+  const before = pendingRows(userId, inRange);
+  const { data, error } = await runQuery(
+    supabase
+      .from("completions")
+      .select("*")
+      .eq("user_id", userId)
+      .eq("completed", true)
+      .gte("date", startDate)
+      .lte("date", endDate)
+      .order("date", { ascending: true }),
+    6000
+  );
+
+  let rows: CompletionRow[] = [];
+  if (!error && data) {
+    rows = applyRows(applyRows(data, before), pendingRows(userId, inRange));
+  } else {
+    // No signal: use the days saved on this device (short ranges only).
+    for (let d = startDate, i = 0; d <= endDate && i < 31; d = addDays(d, 1), i++) {
+      rows.push(...(readDay(userId, d) ?? []));
+    }
+  }
+  return rows.filter((r) => r.completed).map(toCompletion);
 }
 
 // ============================================
@@ -303,7 +391,10 @@ function readCachedSetting(id: string): { value: any } | undefined {
   return hit && hit.expires > Date.now() ? hit : undefined;
 }
 
-/** Load every cached program setting in one request. Concurrent callers share it. */
+/**
+ * Load every cached program setting in one request. Concurrent callers share it.
+ * With no signal, uses the copy saved on this device.
+ */
 async function loadProgramSettings(userId: string): Promise<void> {
   if (settingsLoad?.userId === userId) return settingsLoad.done;
 
@@ -311,11 +402,22 @@ async function loadProgramSettings(userId: string): Promise<void> {
     const ids = CACHED_SETTING_KEYS.map((k) => `${userId}-${k}`);
     // A save that lands while this request is in flight is newer than its result.
     const before = new Map(ids.map((id) => [id, settingCache.get(id)]));
-    const { data, error } = await supabase.from("settings").select("id, value").in("id", ids);
-    if (error || !data) return; // getSetting falls back to a single read
-    const found = new Map(data.map((row) => [row.id as string, row.value]));
+    const snapshot = readSettingsSnapshot(userId);
+    const { data, error } = await runQuery(
+      supabase.from("settings").select("id, value").in("id", ids),
+      snapshot ? 4000 : undefined
+    );
+    let values: Record<string, unknown>;
+    if (!error && data) {
+      values = Object.fromEntries(data.map((row: { id: string; value: unknown }) => [row.id, row.value]));
+      writeSettingsSnapshot(userId, values);
+    } else if (snapshot) {
+      values = snapshot;
+    } else {
+      return; // readSetting tries a single read
+    }
     ids.forEach((id) => {
-      if (settingCache.get(id) === before.get(id)) cacheSetting(id, found.get(id));
+      if (settingCache.get(id) === before.get(id)) cacheSetting(id, values[id]);
     });
   };
   const load = { userId, done: run() };
@@ -327,30 +429,42 @@ async function loadProgramSettings(userId: string): Promise<void> {
   }
 }
 
-export async function getSetting(key: string): Promise<any> {
+/**
+ * Read one setting. `known` is false when it couldn't be read, so callers don't
+ * mistake a failed request for "never set" and overwrite the saved value.
+ */
+async function readSetting(key: string): Promise<{ value: any; known: boolean }> {
   const userId = await getUserId();
-  if (!userId) return undefined;
+  if (!userId) return { value: undefined, known: false };
 
   const id = `${userId}-${key}`;
   const cacheable = CACHED_SETTING_KEYS.includes(key);
   if (cacheable) {
     if (!readCachedSetting(id)) await loadProgramSettings(userId);
     const hit = readCachedSetting(id);
-    if (hit) return hit.value;
+    if (hit) return { value: hit.value, known: true };
   }
 
-  const { data, error } = await supabase
-    .from("settings")
-    .select("value")
-    .eq("id", id)
-    .single();
-
+  const { data, error } = await runQuery(supabase.from("settings").select("value").eq("id", id).single());
   if (error || !data) {
-    if (cacheable && error?.code === NO_ROW) cacheSetting(id, undefined);
-    return undefined;
+    const missing = error?.code === NO_ROW;
+    if (cacheable && missing) cacheSetting(id, undefined);
+    return { value: undefined, known: missing };
   }
   if (cacheable) cacheSetting(id, data.value);
-  return data.value;
+  return { value: data.value, known: true };
+}
+
+export async function getSetting(key: string): Promise<any> {
+  return (await readSetting(key)).value;
+}
+
+/** A program's saved start date. The first time, saves and returns the default. */
+async function startDateOrDefault(key: string, fallback = toLocalDateString(new Date())): Promise<string> {
+  const { value, known } = await readSetting(key);
+  if (value) return value;
+  if (known) await saveSetting(key, fallback);
+  return fallback;
 }
 
 export async function saveSetting(key: string, value: any): Promise<void> {
@@ -360,13 +474,13 @@ export async function saveSetting(key: string, value: any): Promise<void> {
   const id = `${userId}-${key}`;
   const cacheable = CACHED_SETTING_KEYS.includes(key);
   if (cacheable) cacheSetting(id, value);
-  const { error } = await supabase
-    .from("settings")
-    .upsert({ id, user_id: userId, key, value });
+  const { error } = await runQuery(supabase.from("settings").upsert({ id, user_id: userId, key, value }));
 
   if (error) {
     if (cacheable) settingCache.delete(id); // don't show a value that wasn't stored
-    console.error("Error saving setting:", error);
+    if (error.code !== NO_CONNECTION) console.error("Error saving setting:", error);
+  } else if (cacheable) {
+    writeSettingsSnapshot(userId, { ...readSettingsSnapshot(userId), [id]: value });
   }
 }
 
@@ -624,11 +738,7 @@ export async function setActiveProgram(programType: ProgramType): Promise<void> 
 }
 
 export async function getGymProgramStartDate(): Promise<string> {
-  const existing = await getSetting(GYM_PROGRAM_START_DATE_KEY);
-  if (existing) return existing;
-  const today = toLocalDateString(new Date());
-  await saveSetting(GYM_PROGRAM_START_DATE_KEY, today);
-  return today;
+  return startDateOrDefault(GYM_PROGRAM_START_DATE_KEY);
 }
 
 export async function setGymProgramStartDate(startDate: string): Promise<void> {
@@ -637,11 +747,7 @@ export async function setGymProgramStartDate(startDate: string): Promise<void> {
 }
 
 export async function getChachaProgramStartDate(): Promise<string> {
-  const existing = await getSetting(CHACHA_PROGRAM_START_DATE_KEY);
-  if (existing) return existing;
-  const today = toLocalDateString(new Date());
-  await saveSetting(CHACHA_PROGRAM_START_DATE_KEY, today);
-  return today;
+  return startDateOrDefault(CHACHA_PROGRAM_START_DATE_KEY);
 }
 
 export async function setChachaProgramStartDate(startDate: string): Promise<void> {
@@ -650,11 +756,7 @@ export async function setChachaProgramStartDate(startDate: string): Promise<void
 }
 
 export async function getStrongProgramStartDate(): Promise<string> {
-  const existing = await getSetting(STRONG_PROGRAM_START_DATE_KEY);
-  if (existing) return existing;
-  const today = toLocalDateString(new Date());
-  await saveSetting(STRONG_PROGRAM_START_DATE_KEY, today);
-  return today;
+  return startDateOrDefault(STRONG_PROGRAM_START_DATE_KEY);
 }
 
 export async function setStrongProgramStartDate(startDate: string): Promise<void> {
@@ -663,11 +765,7 @@ export async function setStrongProgramStartDate(startDate: string): Promise<void
 }
 
 export async function getAdhdProgramStartDate(): Promise<string> {
-  const existing = await getSetting(ADHD_PROGRAM_START_DATE_KEY);
-  if (existing) return existing;
-  const today = toLocalDateString(new Date());
-  await saveSetting(ADHD_PROGRAM_START_DATE_KEY, today);
-  return today;
+  return startDateOrDefault(ADHD_PROGRAM_START_DATE_KEY);
 }
 
 export async function setAdhdProgramStartDate(startDate: string): Promise<void> {
@@ -828,11 +926,7 @@ export async function getStrongWorkoutByDate(date: string): Promise<WorkoutDay |
 }
 
 export async function getLifeCoachProgramStartDate(): Promise<string> {
-  const existing = await getSetting(LIFE_COACH_PROGRAM_START_DATE_KEY);
-  if (existing) return existing;
-  const today = toLocalDateString(new Date());
-  await saveSetting(LIFE_COACH_PROGRAM_START_DATE_KEY, today);
-  return today;
+  return startDateOrDefault(LIFE_COACH_PROGRAM_START_DATE_KEY);
 }
 
 export async function setLifeCoachProgramStartDate(startDate: string): Promise<void> {
@@ -889,13 +983,12 @@ export async function getLifeCoachWorkoutByDate(date: string): Promise<WorkoutDa
 }
 
 export async function getRebuildProgramStartDate(): Promise<string> {
-  const existing = await getSetting(REBUILD_PROGRAM_START_DATE_KEY);
-  if (existing) return existing;
   // Selected before 2027 begins: week 1 is the first Monday of January.
   const today = toLocalDateString(new Date());
-  const start = today < REBUILD_DEFAULT_START ? REBUILD_DEFAULT_START : today;
-  await saveSetting(REBUILD_PROGRAM_START_DATE_KEY, start);
-  return start;
+  return startDateOrDefault(
+    REBUILD_PROGRAM_START_DATE_KEY,
+    today < REBUILD_DEFAULT_START ? REBUILD_DEFAULT_START : today
+  );
 }
 
 export async function setRebuildProgramStartDate(startDate: string): Promise<void> {
@@ -984,8 +1077,9 @@ function isCustomPlan(p: unknown): p is CustomPlan {
  * customProgramStartDate) into the list. The old keys are left in place.
  */
 export async function getCustomPlans(): Promise<CustomPlan[]> {
-  const stored = await getSetting(CUSTOM_PLANS_KEY);
+  const { value: stored, known } = await readSetting(CUSTOM_PLANS_KEY);
   if (Array.isArray(stored)) return stored.filter(isCustomPlan);
+  if (!known) return []; // couldn't read: don't migrate over plans that may exist
 
   const legacyRows = await getSetting(CUSTOM_PROGRAM_KEY);
   if (!Array.isArray(legacyRows) || legacyRows.length === 0) return [];

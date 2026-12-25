@@ -6,6 +6,7 @@ import YouTubeVideoEditor from "@/components/YouTubeVideoEditor";
 import CustomProgramImport from "@/components/CustomProgramImport";
 import AIPromptTemplate from "@/components/AIPromptTemplate";
 import ReminderSettings from "@/components/ReminderSettings";
+import WorkoutReminder from "@/components/WorkoutReminder";
 import { isSoundEnabled, setSoundEnabled, playCompletionChime } from "@/utils/haptics";
 import { exportCustomProgramJson } from "@/lib/customProgramJson";
 
@@ -18,6 +19,7 @@ export default function SettingsPage() {
   const [hasCustomProgram, setHasCustomProgram] = useState(false);
   const [customProgramName, setCustomProgramName] = useState("My Custom Program");
   const [exporting, setExporting] = useState(false);
+  const [activeProgram, setActiveProgram] = useState<string | null>(null);
 
   useEffect(() => {
     loadSettings();
@@ -32,9 +34,10 @@ export default function SettingsPage() {
 
     // Check if user has a custom program
     Promise.all([getActiveProgram(), getCustomProgram(), getCustomProgramName()]).then(
-      ([activeProgram, customProgram, customName]) => {
+      ([program, customProgram, customName]) => {
+        setActiveProgram(program);
         setHasCustomProgram(
-          activeProgram === "custom" && !!customProgram && customProgram.length > 0
+          program === "custom" && !!customProgram && customProgram.length > 0
         );
         setCustomProgramName(customName);
       }
@@ -130,7 +133,16 @@ export default function SettingsPage() {
           </div>
         </div>
 
-        {/* Break Reminders Section */}
+        {/* Workout Reminders Section */}
+        <div className="bg-white dark:bg-[#1B1714] rounded-2xl p-5 border border-[#F0E9CE] dark:border-[#3D3730]">
+          <h2 className="text-lg font-semibold text-[#1B1714] dark:text-white mb-1">⏰ Workout Reminders</h2>
+          <p className="text-sm text-[#8A7F78] mb-4">
+            Your phone&apos;s calendar reminds you on workout days, even when this app is closed.
+          </p>
+          <WorkoutReminder />
+        </div>
+
+        {activeProgram === "adhd" && (
         <div className="bg-white dark:bg-[#1B1714] rounded-2xl p-5 border border-[#F0E9CE] dark:border-[#3D3730]">
           <h2 className="text-lg font-semibold text-[#1B1714] dark:text-white mb-1">⏰ Break Reminders</h2>
           <p className="text-sm text-[#8A7F78] mb-4">
@@ -138,6 +150,7 @@ export default function SettingsPage() {
           </p>
           <ReminderSettings />
         </div>
+        )}
 
         {/* Chacha video reset */}
         <div className="bg-white dark:bg-[#1B1714] rounded-2xl p-5 border border-[#F0E9CE] dark:border-[#3D3730]">

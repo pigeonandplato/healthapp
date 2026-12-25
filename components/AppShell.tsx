@@ -22,12 +22,37 @@ export default function AppShell({ children }: AppShellProps) {
     });
   }, []);
 
-  // Schedule today's break reminders while the app is open.
+  // Send check-offs saved without signal: on open, on return, and when back online.
   useEffect(() => {
-    import("@/lib/reminders").then(({ loadReminders, scheduleTodayReminders }) => {
-      scheduleTodayReminders(loadReminders());
-    });
+    const sync = () => {
+      if (document.visibilityState !== "visible") return;
+      import("@/lib/db").then(({ syncPendingCompletions }) => syncPendingCompletions()).catch(console.error);
+    };
+    sync();
+    window.addEventListener("online", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      window.removeEventListener("online", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
   }, []);
+
+  // Service worker: lets the app open without signal.
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
+    navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(console.error);
+  }, []);
+
+  // The break reminders belong to the ADHD plan, so only schedule them for it.
+  useEffect(() => {
+    if (isLoginPage) return;
+    Promise.all([import("@/lib/db"), import("@/lib/reminders")])
+      .then(async ([{ getActiveProgram }, { loadReminders, scheduleTodayReminders, notificationPermission }]) => {
+        if (notificationPermission() !== "granted") return;
+        if ((await getActiveProgram()) === "adhd") scheduleTodayReminders(loadReminders());
+      })
+      .catch(console.error);
+  }, [isLoginPage]);
 
   // Hydrate the synced completion-sound preference into the local cache so it
   // carries across devices (triggerCompletion reads the cache synchronously).
