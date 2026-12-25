@@ -1,414 +1,216 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import type { ProgramType, WorkoutDay } from "@/lib/types";
+import type { Exercise, ProgramType, WorkoutDay } from "@/lib/types";
 import {
   getActiveProgram,
-  getGymWorkoutByDate,
   getAdhdWorkoutByDate,
-  getCustomWorkoutByDate,
   getChachaWorkoutByDate,
-  getStrongWorkoutByDate,
+  getCustomWorkoutByDate,
+  getGymWorkoutByDate,
   getLifeCoachWorkoutByDate,
   getRebuildWorkoutByDate,
+  getStrongWorkoutByDate,
 } from "@/lib/db";
-import { toLocalDateString, parseLocalDate } from "@/lib/dates";
-import DayNavigator from "@/components/DayNavigator";
-import CoachView from "@/components/CoachView";
+import { addDays, dateOnOrBeforeWeekday, parseLocalDate, toLocalDateString } from "@/lib/dates";
 import { CHACHA_DAY_LABELS } from "@/lib/chachaSeedData";
 import { STRONG_DAY_LABELS } from "@/lib/strongMusclesSeedData";
 import { LIFE_COACH_DAY_LABELS } from "@/lib/lifeCoachSeedData";
 import { REBUILD_DAY_LABELS } from "@/lib/rebuild2027SeedData";
 
-type ScheduleDay = {
-  date: string;
-  workout: WorkoutDay | null;
-  dayName: string;
-  isToday: boolean;
-  isPast: boolean;
+const WORKOUT_LOADERS: Record<ProgramType, (date: string) => Promise<WorkoutDay | null | undefined>> = {
+  adhd: getAdhdWorkoutByDate,
+  gym: getGymWorkoutByDate,
+  chacha: getChachaWorkoutByDate,
+  strong: getStrongWorkoutByDate,
+  lifecoach: getLifeCoachWorkoutByDate,
+  rebuild: getRebuildWorkoutByDate,
+  custom: getCustomWorkoutByDate,
 };
 
-function formatPrescription(exercise: WorkoutDay["blocks"][number]["exercises"][number]): string {
-  const p = exercise.prescription;
-  if (p.description) return p.description;
-  const parts: string[] = [];
-  if (p.sets) parts.push(`${p.sets}×`);
-  if (p.reps) parts.push(`${p.reps}`);
-  if (p.holdSeconds) parts.push(`${p.holdSeconds}s`);
-  if (p.minutes) parts.push(`${p.minutes}m`);
-  return parts.join(" ");
+const DAY_LABELS: Partial<Record<ProgramType, Record<string, string>>> = {
+  gym: { A: "Chest", B: "Back + biceps", C: "Shoulders + legs" },
+  chacha: CHACHA_DAY_LABELS,
+  strong: STRONG_DAY_LABELS,
+  lifecoach: LIFE_COACH_DAY_LABELS,
+  rebuild: REBUILD_DAY_LABELS,
+};
+
+const WEEKS_PER_PAGE = 4;
+
+type ScheduleDay = { date: string; workout: WorkoutDay | null };
+
+const formatDay = (date: string, options: Intl.DateTimeFormatOptions) =>
+  parseLocalDate(date).toLocaleDateString("en-US", options);
+
+function dayTitle(program: ProgramType, workout: WorkoutDay): string {
+  const label = DAY_LABELS[program]?.[workout.program?.day ?? ""];
+  // Labels read "Monday · Legs"; the row already shows the weekday.
+  // It also shows the real minutes, so drop a rounded "(30 min)".
+  return label
+    ? label
+        .replace(/^[A-Z][a-z]+day · /, "")
+        .replace(/,?\s*\d+ min\)/, ")")
+        .replace(/\s*\(\)/, "")
+    : "Workout";
+}
+
+function formatPrescription({ prescription: p }: Exercise): string {
+  if (p.minutes) return `${p.minutes} min`;
+  const amount = p.holdSeconds ? `${p.holdSeconds}s` : p.reps ? String(p.reps) : "";
+  if (p.sets && amount) return `${p.sets} × ${amount}`;
+  return amount || (p.sets ? `${p.sets} sets` : (p.description ?? ""));
 }
 
 export default function SchedulePage() {
-  const [schedule, setSchedule] = useState<ScheduleDay[]>([]);
-  const [activeProgram, setActiveProgram] = useState<ProgramType>("adhd");
-  const [loading, setLoading] = useState(true);
-  const [viewWeeks, setViewWeeks] = useState(4);
-  const [expandedDay, setExpandedDay] = useState<string | null>(null);
-  const [browseDate, setBrowseDate] = useState<string>(() => toLocalDateString(new Date()));
-  const [browseWorkout, setBrowseWorkout] = useState<WorkoutDay | null>(null);
-  const [browseLoading, setBrowseLoading] = useState(true);
-
-  const loadWorkoutForDate = useCallback(async (dateStr: string, program: ProgramType) => {
-    if (program === "gym") return getGymWorkoutByDate(dateStr);
-    if (program === "chacha") return getChachaWorkoutByDate(dateStr);
-    if (program === "strong") return getStrongWorkoutByDate(dateStr);
-    if (program === "lifecoach") return getLifeCoachWorkoutByDate(dateStr);
-    if (program === "rebuild") return getRebuildWorkoutByDate(dateStr);
-    if (program === "custom") return getCustomWorkoutByDate(dateStr);
-    return getAdhdWorkoutByDate(dateStr);
-  }, []);
-
-  useEffect(() => {
-    async function loadSchedule() {
-      setLoading(true);
-      const program = await getActiveProgram();
-      setActiveProgram(program);
-
-      const today = toLocalDateString(new Date());
-      const anchor = parseLocalDate(browseDate);
-      anchor.setDate(anchor.getDate() - 7);
-      const items: ScheduleDay[] = [];
-
-      for (let i = 0; i < viewWeeks * 7; i++) {
-        const date = new Date(anchor);
-        date.setDate(anchor.getDate() + i);
-        const dateStr = toLocalDateString(date);
-
-        const workout = await loadWorkoutForDate(dateStr, program);
-
-        items.push({
-          date: dateStr,
-          workout,
-          dayName: date.toLocaleDateString("en-US", {
-            weekday: "short",
-            month: "short",
-            day: "numeric",
-          }),
-          isToday: dateStr === today,
-          isPast: dateStr < today,
-        });
-      }
-
-      setSchedule(items);
-      setLoading(false);
-    }
-    loadSchedule();
-  }, [viewWeeks, browseDate, loadWorkoutForDate]);
+  const [program, setProgram] = useState<ProgramType>("adhd");
+  const [days, setDays] = useState<ScheduleDay[] | null>(null);
+  const [weekCount, setWeekCount] = useState(WEEKS_PER_PAGE);
+  const [openDay, setOpenDay] = useState<string | null>(null);
+  const today = toLocalDateString(new Date());
 
   useEffect(() => {
     let cancelled = false;
-    async function loadBrowse() {
-      setBrowseLoading(true);
-      const program = await getActiveProgram();
-      const workout = await loadWorkoutForDate(browseDate, program);
-      if (!cancelled) {
-        setBrowseWorkout(workout);
-        setBrowseLoading(false);
-      }
+    async function load() {
+      const active = await getActiveProgram();
+      const loadDay = WORKOUT_LOADERS[active];
+      const thisMonday = dateOnOrBeforeWeekday(toLocalDateString(new Date()), 1);
+      // A plan that hasn't begun yet is listed from its first week.
+      const planStart = (await loadDay(thisMonday))?.program?.startDate;
+      const first = planStart && planStart > thisMonday ? dateOnOrBeforeWeekday(planStart, 1) : thisMonday;
+      const next = await Promise.all(
+        Array.from({ length: weekCount * 7 }, async (_, i) => {
+          const date = addDays(first, i);
+          return { date, workout: (await loadDay(date)) ?? null };
+        })
+      );
+      if (cancelled) return;
+      setProgram(active);
+      setDays(next);
     }
-    loadBrowse();
+    load().catch((error) => {
+      console.error("Failed to load schedule:", error);
+      if (!cancelled) setDays([]);
+    });
     return () => {
       cancelled = true;
     };
-  }, [browseDate, loadWorkoutForDate]);
+  }, [weekCount]);
 
-  const getBrowseSubtitle = (): string | undefined => {
-    if (!browseWorkout?.program) return undefined;
-    if (activeProgram === "chacha" && browseWorkout.program.day in CHACHA_DAY_LABELS) {
-      return CHACHA_DAY_LABELS[browseWorkout.program.day as keyof typeof CHACHA_DAY_LABELS];
-    }
-    if (activeProgram === "strong" && browseWorkout.program.day in STRONG_DAY_LABELS) {
-      return STRONG_DAY_LABELS[browseWorkout.program.day as keyof typeof STRONG_DAY_LABELS];
-    }
-    if (activeProgram === "lifecoach" && browseWorkout.program.day in LIFE_COACH_DAY_LABELS) {
-      return LIFE_COACH_DAY_LABELS[browseWorkout.program.day as keyof typeof LIFE_COACH_DAY_LABELS];
-    }
-    if (activeProgram === "rebuild" && browseWorkout.program.day in REBUILD_DAY_LABELS) {
-      return REBUILD_DAY_LABELS[browseWorkout.program.day as keyof typeof REBUILD_DAY_LABELS];
-    }
-    if (activeProgram === "gym") return `Day ${browseWorkout.program.day}`;
-    if (activeProgram === "adhd" || activeProgram === "custom") {
-      return `Week ${browseWorkout.program.week}`;
-    }
-    return undefined;
-  };
-
-  const scrollToPreview = () => {
-    document.getElementById("schedule-workout-preview")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
-  const selectDay = (date: string) => {
-    setBrowseDate(date);
-    setExpandedDay(date);
-    scrollToPreview();
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#F6F3E9] dark:bg-black flex items-center justify-center">
-        <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-[#79A98C]" />
-      </div>
-    );
-  }
-
-  const weekGroups = schedule.reduce((weeks, item, i) => {
-    const weekIndex = Math.floor(i / 7);
-    if (!weeks[weekIndex]) weeks[weekIndex] = [];
-    weeks[weekIndex].push(item);
-    return weeks;
-  }, [] as ScheduleDay[][]);
-
-  const programLabel =
-    activeProgram === "gym"
-      ? "🏋️ Gym PPL"
-      : activeProgram === "chacha"
-        ? "💪 Chacha Training"
-        : activeProgram === "strong"
-          ? "🦾 Strong Muscles"
-        : activeProgram === "lifecoach"
-          ? "🧭 Life Coach"
-        : activeProgram === "rebuild"
-          ? "🏗️ 2027 Rebuild"
-        : activeProgram === "custom"
-          ? "🗂️ Custom Program"
-          : "🧠 ADHD Knee + Back";
-
-  const browseDayName = parseLocalDate(browseDate).toLocaleDateString("en-US", { weekday: "long" });
+  const weeks = Array.from({ length: Math.ceil((days?.length ?? 0) / 7) }, (_, i) => days!.slice(i * 7, i * 7 + 7));
 
   return (
-    <div className="bg-[#F6F3E9] dark:bg-black">
-      <section className="bg-gradient-to-br from-[#9DC1A5] to-[#79A98C] text-white">
-        <div className="max-w-4xl mx-auto px-4 py-6">
-          <h2 className="text-2xl font-bold mb-1">📅 Your Schedule</h2>
-          <p className="text-white/90 text-sm">
-            {programLabel} · Browse any day with full exercise details
-          </p>
-        </div>
-      </section>
+    <div className="min-h-screen bg-[#F6F3E9] dark:bg-black">
+      <main className="max-w-2xl mx-auto px-4 pt-5 pb-24">
+        <h1 className="text-3xl font-bold text-[#1B1714] dark:text-white mb-5">Schedule</h1>
 
-      <main className="max-w-4xl mx-auto px-4 py-6">
-        <DayNavigator
-          selectedDate={browseDate}
-          onDateChange={(date) => {
-            setBrowseDate(date);
-            scrollToPreview();
-          }}
-          program={activeProgram}
-          subtitle={getBrowseSubtitle()}
-          className="mb-6"
-        />
-
-        <section id="schedule-workout-preview" className="mb-8 scroll-mt-4">
-          <div className="flex items-center justify-between gap-3 mb-3">
-            <h3 className="text-lg font-bold text-[#1B1714] dark:text-white">
-              {browseDayName}&apos;s workout
-            </h3>
-            <Link
-              href={`/today?date=${browseDate}&view=coach`}
-              className="text-sm font-semibold text-[#79A98C] whitespace-nowrap"
-            >
-              Open in Today →
-            </Link>
-          </div>
-
-          {browseLoading ? (
-            <div className="h-40 rounded-2xl bg-[#F0E9CE] dark:bg-[#2C2622] animate-pulse" />
-          ) : !browseWorkout ? (
-            <div className="rounded-2xl border-2 border-dashed border-[#F0E9CE] dark:border-[#3D3730] p-8 text-center">
-              <div className="text-4xl mb-2">😴</div>
-              <p className="font-semibold text-[#1B1714] dark:text-white">Rest day</p>
-              <p className="text-sm text-[#8A7F78] dark:text-[#8A7F78] mt-1">No exercises scheduled for this date.</p>
-            </div>
-          ) : (
-            <CoachView key={browseDate} workout={browseWorkout} />
-          )}
-        </section>
-
-        <div className="flex justify-center gap-2 mb-6">
-          {[2, 4, 8].map((weeks) => (
-            <button
-              key={weeks}
-              onClick={() => setViewWeeks(weeks)}
-              className={`px-4 py-2 rounded-lg font-bold transition ${
-                viewWeeks === weeks
-                  ? "bg-[#79A98C] text-white"
-                  : "bg-white dark:bg-[#2C2622] text-[#3D3730] dark:text-[#D4CFC9] hover:bg-[#F0E9CE]"
-              }`}
-            >
-              {weeks} Weeks
-            </button>
-          ))}
-        </div>
+        {!days && <div className="h-96 rounded-2xl bg-[#F0E9CE] dark:bg-[#2C2622] animate-pulse" />}
+        {days?.length === 0 && <p className="text-[#8A7F78]">Couldn&apos;t load the schedule. Try again in a moment.</p>}
 
         <div className="space-y-6">
-          {weekGroups.map((week, weekIdx) => {
-            const firstDay = week[0];
-            const weekNumber = firstDay.workout?.program?.week;
-
+          {weeks.map((week) => {
+            const number = week.find((d) => d.workout?.program)?.workout?.program?.week;
             return (
-              <div key={weekIdx} className="bg-white dark:bg-[#2C2622] rounded-2xl  overflow-hidden">
-                <div className="bg-gradient-to-r from-[#5E8C6E] to-[#79A98C] text-white p-4">
-                  <h3 className="text-xl font-bold">
-                    Week {weekNumber ?? weekIdx + 1}
-                    {firstDay.workout?.program?.phase && ` · ${firstDay.workout.program.phase}`}
-                  </h3>
-                  <p className="text-sm text-white/80">
-                    Tap a day to jump to its full workout above
-                  </p>
-                </div>
-
-                <div className="p-4 space-y-2">
-                  {week.map((item) => {
-                    const isRestDay = !item.workout;
-                    const totalMinutes = item.workout
-                      ? item.workout.blocks.reduce((sum, b) => sum + b.estimatedMinutes, 0)
-                      : 0;
-                    const blockCount = item.workout?.blocks.length ?? 0;
-                    const isExpanded = expandedDay === item.date;
-                    const isSelected = browseDate === item.date;
-
-                    return (
-                      <div
-                        key={item.date}
-                        className={`rounded-xl border-2 overflow-hidden transition ${
-                          isSelected
-                            ? "border-[#79A98C] shadow-md"
-                            : item.isToday
-                              ? "bg-[#79A98C]/5 border-[#79A98C]"
-                              : item.isPast
-                                ? "bg-[#F6F3E9] dark:bg-[#2C2622]/50 border-[#F0E9CE] dark:border-[#3D3730] opacity-60"
-                                : "bg-white dark:bg-[#2C2622]/80 border-[#F0E9CE] dark:border-[#3D3730] hover:border-[#79A98C]"
-                        }`}
-                      >
-                        <button
-                          onClick={() => {
-                            if (isRestDay) {
-                              selectDay(item.date);
-                            } else {
-                              setExpandedDay(isExpanded ? null : item.date);
-                              selectDay(item.date);
-                            }
-                          }}
-                          className="w-full p-4 text-left"
-                        >
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                              <div className="text-3xl">
-                                {isRestDay
-                                  ? "😴"
-                                  : activeProgram === "gym"
-                                    ? "💪"
-                                    : activeProgram === "chacha"
-                                      ? "💪"
-                                      : activeProgram === "strong"
-                                        ? "🦾"
-                                      : activeProgram === "lifecoach"
-                                        ? "🧭"
-                                      : activeProgram === "rebuild"
-                                        ? "🏗️"
-                                      : activeProgram === "custom"
-                                        ? "🗂️"
-                                        : "🧠"}
-                              </div>
-                              <div>
-                                <div className="font-bold text-[#1B1714] dark:text-white flex items-center gap-2">
-                                  {item.dayName}
-                                  {item.isToday && (
-                                    <span className="bg-[#79A98C] text-white text-xs font-bold px-2 py-1 rounded-full">
-                                      Today
-                                    </span>
-                                  )}
-                                </div>
-                                <div className="text-sm text-[#8A7F78] dark:text-[#8A7F78]">
-                                  {isRestDay
-                                    ? "Rest day"
-                                    : `${blockCount} blocks · ~${totalMinutes} min`}
-                                </div>
-                              </div>
-                            </div>
-                            {!isRestDay && (
-                              <svg
-                                className={`w-5 h-5 text-[#8A7F78] transition-transform ${
-                                  isExpanded ? "rotate-180" : ""
-                                }`}
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                              >
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                              </svg>
-                            )}
-                          </div>
-                        </button>
-
-                        {isExpanded && item.workout && (
-                          <div className="px-4 pb-4 space-y-3 border-t border-[#F0E9CE] dark:border-[#3D3730] pt-3">
-                            {item.workout.blocks.map((block) => (
-                              <div key={block.id} className="bg-[#F6F3E9] dark:bg-black/50 rounded-lg p-3">
-                                <div className="font-semibold text-sm text-[#1B1714] dark:text-white">
-                                  {block.name}
-                                </div>
-                                {block.description && (
-                                  <div className="text-xs text-[#8A7F78] dark:text-[#8A7F78] mt-1">
-                                    {block.description}
-                                  </div>
-                                )}
-                                <ul className="mt-2 space-y-1">
-                                  {block.exercises
-                                    .filter((ex) => ex.category !== "Guidance")
-                                    .map((ex) => (
-                                      <li
-                                        key={ex.id}
-                                        className="text-xs text-[#3D3730] dark:text-[#D4CFC9] flex justify-between gap-2"
-                                      >
-                                        <span>{ex.name}</span>
-                                        <span className="text-[#8A7F78] flex-shrink-0">
-                                          {formatPrescription(ex)}
-                                        </span>
-                                      </li>
-                                    ))}
-                                </ul>
-                              </div>
-                            ))}
-                            <div className="flex flex-wrap gap-2 pt-1">
-                              <button
-                                type="button"
-                                onClick={() => selectDay(item.date)}
-                                className="flex-1 min-w-[140px] bg-[#79A98C] hover:bg-[#5E8C6E] text-white text-center font-bold py-2 px-4 rounded-lg transition text-sm"
-                              >
-                                View full details ↑
-                              </button>
-                              <Link
-                                href={`/today?date=${item.date}&view=coach`}
-                                className="flex-1 min-w-[140px] border-2 border-[#79A98C] text-[#79A98C] text-center font-bold py-2 px-4 rounded-lg transition text-sm"
-                              >
-                                Track in Today →
-                              </Link>
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+              <section key={week[0].date}>
+                <h2 className="flex items-baseline justify-between mb-2 px-1">
+                  <span className="text-lg font-bold text-[#1B1714] dark:text-white">
+                    {number ? `Week ${number}` : "Week"}
+                  </span>
+                  <span className="text-sm text-[#8A7F78]">
+                    {formatDay(week[0].date, { month: "short", day: "numeric" })} –{" "}
+                    {formatDay(week[6].date, { month: "short", day: "numeric" })}
+                  </span>
+                </h2>
+                <ul className="rounded-2xl overflow-hidden bg-white dark:bg-[#1B1714] border border-[#F0E9CE] dark:border-[#3D3730] divide-y divide-[#F0E9CE] dark:divide-[#3D3730]">
+                  {week.map(({ date, workout }) => (
+                    <DayRow
+                      key={date}
+                      date={date}
+                      workout={workout}
+                      title={workout ? dayTitle(program, workout) : "Rest"}
+                      isToday={date === today}
+                      isPast={date < today}
+                      open={openDay === date}
+                      onToggle={() => setOpenDay(openDay === date ? null : date)}
+                    />
+                  ))}
+                </ul>
+              </section>
             );
           })}
         </div>
 
-        {viewWeeks < 12 && (
-          <div className="mt-8 text-center">
-            <button
-              onClick={() => setViewWeeks(Math.min(12, viewWeeks + 4))}
-              className="bg-gradient-to-r from-[#9DC1A5] to-[#79A98C] hover:from-[#9DC1A5] hover:to-[#5E8C6E] text-white font-bold py-3 px-8 rounded-xl transition"
-            >
-              Load More Weeks
-            </button>
-          </div>
+        {!!days?.length && weekCount < 12 && (
+          <button
+            type="button"
+            onClick={() => setWeekCount(weekCount + WEEKS_PER_PAGE)}
+            className="w-full mt-6 py-3.5 font-semibold text-[#79A98C]"
+          >
+            Show more weeks
+          </button>
         )}
       </main>
     </div>
+  );
+}
+
+function DayRow({
+  date,
+  workout,
+  title,
+  isToday,
+  isPast,
+  open,
+  onToggle,
+}: {
+  date: string;
+  workout: WorkoutDay | null;
+  title: string;
+  isToday: boolean;
+  isPast: boolean;
+  open: boolean;
+  onToggle: () => void;
+}) {
+  const minutes = workout?.blocks.reduce((sum, b) => sum + b.estimatedMinutes, 0) ?? 0;
+  const exercises = workout?.blocks.flatMap((b) => b.exercises).filter((ex) => ex.category !== "Guidance") ?? [];
+
+  return (
+    <li className={isToday ? "bg-[#79A98C]/10" : ""}>
+      <button
+        type="button"
+        onClick={onToggle}
+        disabled={!workout}
+        aria-expanded={workout ? open : undefined}
+        className={`w-full flex items-center gap-4 px-4 py-3.5 text-left ${isPast ? "opacity-50" : ""}`}
+      >
+        <span className="w-10 text-center flex-shrink-0">
+          <span className="block text-xs font-semibold text-[#8A7F78]">{formatDay(date, { weekday: "short" })}</span>
+          <span className="block text-xl font-bold text-[#1B1714] dark:text-white">
+            {parseLocalDate(date).getDate()}
+          </span>
+        </span>
+        <span className="flex-1 min-w-0">
+          {isToday && <span className="block text-xs font-bold text-[#3E7E57] dark:text-[#9DC1A5]">Today</span>}
+          <span className={workout ? "font-semibold text-[#1B1714] dark:text-white" : "text-[#8A7F78]"}>{title}</span>
+        </span>
+        {workout && <span className="text-sm text-[#8A7F78] whitespace-nowrap">{minutes} min</span>}
+      </button>
+      {open && workout && (
+        <div className="px-4 pb-4">
+          <ul className="space-y-1.5 mb-3">
+            {exercises.map((ex) => (
+              <li key={ex.id} className="flex justify-between gap-3 text-sm text-[#3D3730] dark:text-[#D4CFC9]">
+                <span>{ex.name}</span>
+                <span className="text-[#8A7F78] whitespace-nowrap">{formatPrescription(ex)}</span>
+              </li>
+            ))}
+          </ul>
+          <Link href={`/today?date=${date}`} className="block py-2 text-sm font-semibold text-[#79A98C]">
+            Open this day →
+          </Link>
+        </div>
+      )}
+    </li>
   );
 }

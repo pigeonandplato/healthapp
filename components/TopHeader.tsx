@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth-context";
+import SyncBadge from "./SyncBadge";
 
 const menuItems = [
   { href: "/today", label: "Today's Workout", icon: "🏠" },
@@ -111,8 +112,9 @@ export default function TopHeader() {
             {getPageTitle()}
           </h1>
 
-          {/* Placeholder for symmetry */}
-          <div className="w-9" />
+          <div className="w-9 flex justify-end whitespace-nowrap">
+            <SyncBadge />
+          </div>
         </div>
       </header>
 

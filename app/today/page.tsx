@@ -27,13 +27,16 @@ import {
 import ChecklistView from "@/components/ChecklistView";
 import StickyProgressBar from "@/components/StickyProgressBar";
 import DayNavigator from "@/components/DayNavigator";
+import WorkoutPlayer from "@/components/WorkoutPlayer";
+import { loadSession } from "@/lib/workoutSession";
+import { unlockSound } from "@/utils/workoutSound";
 import { StatsSkeleton } from "@/components/SkeletonLoader";
 import { addDays, dateOnOrBeforeWeekday, isValidIsoDate, parseLocalDate as parseIsoDate } from "@/lib/dates";
 import { getGoalWeekdays } from "@/lib/workoutNavigation";
 import { CHACHA_DAY_LABELS } from "@/lib/chachaSeedData";
 import { STRONG_DAY_LABELS } from "@/lib/strongMusclesSeedData";
 import { LIFE_COACH_DAY_LABELS } from "@/lib/lifeCoachSeedData";
-import { REBUILD_DAY_LABELS } from "@/lib/rebuild2027SeedData";
+import { getRebuildMinimumBlocks, REBUILD_DAY_LABELS } from "@/lib/rebuild2027SeedData";
 
 // Heavy components deferred until after first paint
 const CoachView = dynamic(() => import("@/components/CoachView"), { ssr: false });
@@ -99,6 +102,8 @@ function TodayPageContent() {
   const [activeProgram, setActiveProgramState] = useState<ProgramType>("adhd");
   const [customName, setCustomName] = useState("My Custom Program");
   const [isRestDay, setIsRestDay] = useState(false);
+  const [player, setPlayer] = useState<{ quick: boolean } | null>(null);
+  const [playerRuns, setPlayerRuns] = useState(0); // remounts the list after a workout
   // Weekly goal: which weekdays are workouts, and which other days this week are done.
   const [goalWeekdays, setGoalWeekdays] = useState<number[]>([]);
   const [otherDaysDone, setOtherDaysDone] = useState<string[]>([]);
@@ -439,6 +444,20 @@ function TodayPageContent() {
     .filter((b) => b.exercises.some((ex) => ex.category !== "Guidance"))
     .reduce((sum, b) => sum + b.estimatedMinutes, 0);
 
+  const quickBlocks =
+    activeProgram === "rebuild" && programMeta ? getRebuildMinimumBlocks(programMeta.day, workout.blocks) : null;
+  const quickMinutes = quickBlocks?.reduce((sum, b) => sum + b.estimatedMinutes, 0) ?? 0;
+  // The ADHD plan has its own Focus view. Future days are for looking, not logging.
+  const canStart = activeProgram !== "adhd" && !isFutureDay && totalExercises > 0;
+  const allDone = totalExercises > 0 && completedCount === totalExercises;
+  const savedSession = canStart ? loadSession(workout.id) : null;
+  const inProgress =
+    !allDone && (completedCount > 0 || Object.values(savedSession?.setsDone ?? {}).some((n) => n > 0));
+  const openPlayer = (quick: boolean) => {
+    unlockSound();
+    setPlayer({ quick });
+  };
+
   const programBadge =
     activeProgram === "gym"
       ? "🏋️ Gym PPL"
@@ -463,6 +482,17 @@ function TodayPageContent() {
   return (
     <div className="bg-[#F6F3E9] dark:bg-black">
       <StickyProgressBar progress={todayProgress} />
+      {player && (
+        <WorkoutPlayer
+          workout={workout}
+          quickBlocks={quickBlocks}
+          quick={player.quick}
+          onClose={() => {
+            setPlayer(null);
+            setPlayerRuns((n) => n + 1);
+          }}
+        />
+      )}
 
       <section className="bg-[#F6F3E9] dark:bg-black border-b border-[#F0E9CE] dark:border-[#3D3730]">
         <div className="max-w-4xl mx-auto px-4 pt-4 pb-3">
@@ -545,6 +575,26 @@ function TodayPageContent() {
       </section>
 
       <main className="max-w-4xl mx-auto px-4 py-5">
+        {canStart && !allDone && (
+          <div className="mb-5">
+            <button
+              type="button"
+              onClick={() => openPlayer(inProgress ? (savedSession?.quick ?? false) : false)}
+              className="w-full py-5 rounded-2xl bg-[#3E7E57] text-white text-xl font-black active:scale-[0.98] transition-transform"
+            >
+              {inProgress ? `▶ Resume · ${completedCount} of ${totalExercises} done` : `▶ Start workout · ${totalMinutes} min`}
+            </button>
+            {quickBlocks && !inProgress && (
+              <button
+                type="button"
+                onClick={() => openPlayer(true)}
+                className="w-full py-3.5 mt-1 text-base font-semibold text-[#79A98C]"
+              >
+                🔋 Low energy? Do {quickMinutes} min, it still counts
+              </button>
+            )}
+          </div>
+        )}
         <div className="inline-flex w-full sm:w-auto rounded-2xl bg-[#F0E9CE] dark:bg-[#1B1714] p-1 mb-5">
           {allowedViews.map((v) => (
             <button
@@ -564,16 +614,16 @@ function TodayPageContent() {
 
         <div className="animate-fade-in">
           {viewMode === "focus" ? (
-            <FocusView key={selectedDate} workout={workout} onProgressChange={handleProgressChange} />
+            <FocusView key={`${selectedDate}-${playerRuns}`} workout={workout} onProgressChange={handleProgressChange} />
           ) : viewMode === "checklist" ? (
             <ChecklistView
-              key={selectedDate}
+              key={`${selectedDate}-${playerRuns}`}
               workout={workout}
               onProgressChange={handleProgressChange}
               onOpenDetailView={() => handleViewChange("coach")}
             />
           ) : (
-            <CoachView key={selectedDate} workout={workout} onProgressChange={handleProgressChange} />
+            <CoachView key={`${selectedDate}-${playerRuns}`} workout={workout} onProgressChange={handleProgressChange} />
           )}
         </div>
 

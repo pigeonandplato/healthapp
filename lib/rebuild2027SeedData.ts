@@ -87,6 +87,11 @@ export const REBUILD_DAY_LABELS = Object.fromEntries(
   ])
 ) as Record<RebuildDay, string>;
 
+/** The plan's "minimum day": warm-up + block 2. Cardio days are already optional. */
+export function getRebuildMinimumBlocks(day: string, blocks: ExerciseBlock[]): ExerciseBlock[] | null {
+  return ["A", "B", "C"].includes(day) ? blocks.slice(0, 2) : null;
+}
+
 /** Week is 1-based and clamped to the plan's length. */
 export function getRebuildBlocks(week: number, day: RebuildDay): ExerciseBlock[] {
   const index = Math.min(Math.max(week, 1), REBUILD_TOTAL_WEEKS) - 1;
