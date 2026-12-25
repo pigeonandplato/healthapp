@@ -513,7 +513,7 @@ export default function ProgramPage() {
               <h3 className="font-bold text-[#1B1714] dark:text-white mb-3">Training notes</h3>
               <ul className="text-sm text-[#3D3730] dark:text-[#D4CFC9] space-y-2">
                 <li>{REBUILD_MINIMUM_DAY}</li>
-                <li>Weekly goal: 3 training days. Cardio days are a bonus: pick the walk or the ride, not both.</li>
+                <li>Weekly goal: 3 training days. Cardio days are a bonus: do the walk or the ride, then check it off once.</li>
                 <li>Weigh in once a month. Goal: 195 → 170 lb.</li>
               </ul>
               <ProgramStartDateControl

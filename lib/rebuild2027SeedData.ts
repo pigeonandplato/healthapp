@@ -33,9 +33,31 @@ weeks.forEach((w) => {
 /** "w3-a-db" → "rebuild-a-db", so weight history carries across weeks. */
 const stableId = (id: string) => `rebuild-${id.replace(/^w\d+-/, "")}`;
 
+/**
+ * Cardio days list a walk plus a ride marked "(instead)". Doing either one is the
+ * whole workout, so fold the pair into one item with a single check-off.
+ */
+function mergeAlternatives(exercises: PlanDay["blocks"][number]["exercises"]) {
+  const merged: typeof exercises = [];
+  for (const ex of exercises) {
+    const main = merged[merged.length - 1];
+    if (main && /\(instead\)$/i.test(ex.name)) {
+      const alternative = ex.name.replace(/\s*\(instead\)$/i, "");
+      merged[merged.length - 1] = {
+        ...main,
+        name: `${main.name} or ${alternative}`,
+        description: `Pick one. ${main.name}: ${main.description}. ${alternative}: ${ex.description}.`,
+      };
+    } else {
+      merged.push(ex);
+    }
+  }
+  return merged;
+}
+
 function buildBlocks(day: RebuildDay, planDay: PlanDay): ExerciseBlock[] {
   return planDay.blocks.map((block, index) => {
-    const exercises = block.exercises.map((ex) => toExercise({ ...ex, id: stableId(ex.id) }, ""));
+    const exercises = mergeAlternatives(block.exercises).map((ex) => toExercise({ ...ex, id: stableId(ex.id) }, ""));
     // Block names carry their timing, e.g. "2. Push · rest 60s · 11 min".
     const minutes = block.name.match(/(\d+)\s*min\b/i)?.[1];
     return {
