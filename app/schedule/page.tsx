@@ -11,6 +11,7 @@ import {
   getChachaWorkoutByDate,
   getStrongWorkoutByDate,
   getLifeCoachWorkoutByDate,
+  getRebuildWorkoutByDate,
 } from "@/lib/db";
 import { toLocalDateString, parseLocalDate } from "@/lib/dates";
 import DayNavigator from "@/components/DayNavigator";
@@ -18,6 +19,7 @@ import CoachView from "@/components/CoachView";
 import { CHACHA_DAY_LABELS } from "@/lib/chachaSeedData";
 import { STRONG_DAY_LABELS } from "@/lib/strongMusclesSeedData";
 import { LIFE_COACH_DAY_LABELS } from "@/lib/lifeCoachSeedData";
+import { REBUILD_DAY_LABELS } from "@/lib/rebuild2027SeedData";
 
 type ScheduleDay = {
   date: string;
@@ -53,6 +55,7 @@ export default function SchedulePage() {
     if (program === "chacha") return getChachaWorkoutByDate(dateStr);
     if (program === "strong") return getStrongWorkoutByDate(dateStr);
     if (program === "lifecoach") return getLifeCoachWorkoutByDate(dateStr);
+    if (program === "rebuild") return getRebuildWorkoutByDate(dateStr);
     if (program === "custom") return getCustomWorkoutByDate(dateStr);
     return getAdhdWorkoutByDate(dateStr);
   }, []);
@@ -122,6 +125,9 @@ export default function SchedulePage() {
     if (activeProgram === "lifecoach" && browseWorkout.program.day in LIFE_COACH_DAY_LABELS) {
       return LIFE_COACH_DAY_LABELS[browseWorkout.program.day as keyof typeof LIFE_COACH_DAY_LABELS];
     }
+    if (activeProgram === "rebuild" && browseWorkout.program.day in REBUILD_DAY_LABELS) {
+      return REBUILD_DAY_LABELS[browseWorkout.program.day as keyof typeof REBUILD_DAY_LABELS];
+    }
     if (activeProgram === "gym") return `Day ${browseWorkout.program.day}`;
     if (activeProgram === "adhd" || activeProgram === "custom") {
       return `Week ${browseWorkout.program.week}`;
@@ -163,6 +169,8 @@ export default function SchedulePage() {
           ? "🦾 Strong Muscles"
         : activeProgram === "lifecoach"
           ? "🧭 Life Coach"
+        : activeProgram === "rebuild"
+          ? "🏗️ 2027 Rebuild"
         : activeProgram === "custom"
           ? "🗂️ Custom Program"
           : "🧠 ADHD Knee + Back";
@@ -298,6 +306,8 @@ export default function SchedulePage() {
                                         ? "🦾"
                                       : activeProgram === "lifecoach"
                                         ? "🧭"
+                                      : activeProgram === "rebuild"
+                                        ? "🏗️"
                                       : activeProgram === "custom"
                                         ? "🗂️"
                                         : "🧠"}

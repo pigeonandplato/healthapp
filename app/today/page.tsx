@@ -18,6 +18,7 @@ import {
   getStrongDayForDate,
   getLifeCoachWorkoutByDate,
   getLifeCoachDayForDate,
+  getRebuildWorkoutByDate,
   getAdhdWorkoutByDate,
   getCustomWorkoutByDate,
   getCustomProgramName,
@@ -46,6 +47,7 @@ import { isValidIsoDate, parseLocalDate as parseIsoDate } from "@/lib/dates";
 import { CHACHA_DAY_LABELS } from "@/lib/chachaSeedData";
 import { STRONG_DAY_LABELS } from "@/lib/strongMusclesSeedData";
 import { LIFE_COACH_DAY_LABELS } from "@/lib/lifeCoachSeedData";
+import { REBUILD_DAY_LABELS } from "@/lib/rebuild2027SeedData";
 
 // Heavy components deferred until after first paint
 const CoachView = dynamic(() => import("@/components/CoachView"), { ssr: false });
@@ -201,6 +203,10 @@ function TodayPageContent() {
           if (cancelled) return;
           setIsRestDay(!lifeInfo.isTrainingDay);
           selectedWorkout = await getLifeCoachWorkoutByDate(loadId);
+        } else if (currentProgram === "rebuild") {
+          selectedWorkout = await getRebuildWorkoutByDate(loadId);
+          if (cancelled) return;
+          setIsRestDay(!selectedWorkout);
         } else {
           if (cancelled) return;
           setIsRestDay(false);
@@ -332,6 +338,9 @@ function TodayPageContent() {
     if (activeProgram === "lifecoach" && programMeta.day in LIFE_COACH_DAY_LABELS) {
       return LIFE_COACH_DAY_LABELS[programMeta.day as keyof typeof LIFE_COACH_DAY_LABELS];
     }
+    if (activeProgram === "rebuild" && programMeta.day in REBUILD_DAY_LABELS) {
+      return REBUILD_DAY_LABELS[programMeta.day as keyof typeof REBUILD_DAY_LABELS];
+    }
     if (activeProgram === "adhd" || activeProgram === "custom") {
       return `Week ${programMeta.week}`;
     }
@@ -376,7 +385,7 @@ function TodayPageContent() {
   }
 
   if (!workout) {
-    if ((activeProgram === "gym" || activeProgram === "custom" || activeProgram === "chacha" || activeProgram === "strong" || activeProgram === "lifecoach") && isRestDay) {
+    if ((activeProgram === "gym" || activeProgram === "custom" || activeProgram === "chacha" || activeProgram === "strong" || activeProgram === "lifecoach" || activeProgram === "rebuild") && isRestDay) {
       const selectedDateObj = parseLocalDate(selectedDate);
       const dayName = selectedDateObj.toLocaleDateString("en-US", { weekday: "long" });
       const nextDay = getNextScheduledDay(selectedDateObj, activeProgram);
@@ -428,6 +437,12 @@ function TodayPageContent() {
                         { d: 3, label: "Wed", emoji: "🚴" },
                         { d: 4, label: "Thu", emoji: "💪" },
                         { d: 5, label: "Fri", emoji: "🦵" },
+                      ]
+                  : activeProgram === "rebuild"
+                    ? [
+                        { d: 1, label: "Mon", emoji: "💪" },
+                        { d: 3, label: "Wed", emoji: "🦵" },
+                        { d: 5, label: "Fri", emoji: "🧘" },
                       ]
                   : [
                       { d: 1, label: "Mon", emoji: "💪" },
@@ -508,6 +523,8 @@ function TodayPageContent() {
           ? "🦾 Strong Muscles"
         : activeProgram === "lifecoach"
           ? "🧭 Life Coach"
+        : activeProgram === "rebuild"
+          ? "🏗️ 2027 Rebuild"
         : activeProgram === "custom"
           ? `🗂️ ${customName}`
           : "🧠 ADHD Knee + Back";
@@ -538,7 +555,7 @@ function TodayPageContent() {
                 {todayDate}
                 {programMeta && (
                   <>
-                    {(activeProgram === "adhd" || activeProgram === "custom" || activeProgram === "chacha" || activeProgram === "strong" || activeProgram === "lifecoach") &&
+                    {(activeProgram === "adhd" || activeProgram === "custom" || activeProgram === "chacha" || activeProgram === "strong" || activeProgram === "lifecoach" || activeProgram === "rebuild") &&
                       ` · Week ${programMeta.week}`}
                     {activeProgram === "gym" &&
                       ` · Day ${programMeta.day}`}

@@ -39,7 +39,7 @@ type PlanExercise = {
 };
 
 type PlanBlock = { name: string; exercises: PlanExercise[] };
-type PlanDay = { day: string; blocks: PlanBlock[] };
+export type PlanDay = { day: string; blocks: PlanBlock[] };
 
 function yt(videoId: string, alt: string): ExerciseMedia {
   return { type: "video", videoUrl: `https://www.youtube.com/embed/${videoId}`, alt };
@@ -59,7 +59,7 @@ function prescriptionText(ex: PlanExercise): string {
   return parts.join(" · ") || "As prescribed";
 }
 
-function toExercise(ex: PlanExercise, idPrefix: string): Exercise {
+export function toExercise(ex: PlanExercise, idPrefix: string): Exercise {
   const videoId = youtubeId(ex.videoUrl);
   const instructions = ex.description
     ? ex.description

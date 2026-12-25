@@ -11,13 +11,14 @@ export enum Phase {
 
 export type DayRotation = "A" | "B" | "C";
 // F/G = Sat/Sun for custom plans; H = Life Coach hotel/trip day.
+// 2027 Rebuild uses D/E/F for its optional cardio days.
 export type ExtendedDayRotation = DayRotation | "D" | "E" | "F" | "G" | "H";
 
 // 24-week program phases (6 months)
 export type ProgramPhase = "P1" | "P2" | "P3" | "P4" | "P5";
 
 // Program types available in the app
-export type ProgramType = "gym" | "adhd" | "custom" | "chacha" | "strong" | "lifecoach";
+export type ProgramType = "gym" | "adhd" | "custom" | "chacha" | "strong" | "lifecoach" | "rebuild";
 
 // A single row of a user-imported custom program (from JSON).
 export type CustomProgramRow = {

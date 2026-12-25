@@ -18,6 +18,8 @@ import {
   setStrongProgramStartDate,
   getLifeCoachProgramStartDate,
   setLifeCoachProgramStartDate,
+  getRebuildProgramStartDate,
+  setRebuildProgramStartDate,
   getCustomProgramStartDate,
   setCustomProgramStartDate,
   getCustomProgramName,
@@ -32,6 +34,7 @@ import ProgramStartDateControl from "@/components/ProgramStartDateControl";
 import ProgramListCard from "@/components/ProgramListCard";
 import CustomProgramImport from "@/components/CustomProgramImport";
 import { LIFE_COACH_DAY_LABELS, LIFE_COACH_PLAN_NAME, LIFE_COACH_TRIP } from "@/lib/lifeCoachSeedData";
+import { REBUILD_DAY_LABELS, REBUILD_MINIMUM_DAY, REBUILD_PLAN_NAME } from "@/lib/rebuild2027SeedData";
 
 const formatTripDate = (iso: string) =>
   new Date(iso + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" });
@@ -469,6 +472,55 @@ export default function ProgramPage() {
                 title="When did you start Life Coach?"
                 getStartDate={getLifeCoachProgramStartDate}
                 setStartDate={setLifeCoachProgramStartDate}
+              />
+            </div>
+          </div>
+        )}
+
+        {activeProgram === "rebuild" && (
+          <div className="space-y-6">
+            <div className="bg-white dark:bg-[#2C2622] rounded-2xl p-6">
+              <h2 className="text-2xl font-bold text-[#1B1714] dark:text-white mb-2">🏗️ 2027 Rebuild</h2>
+              <p className="text-sm text-[#8A7F78] mb-4">{REBUILD_PLAN_NAME}</p>
+              <p className="text-[#8A7F78] mb-6">
+                Three 30-minute training days with optional easy cardio in between. Sunday is rest. Sets, reps and holds
+                build over 4 weeks, then the plan stays on week 4.
+              </p>
+
+              <div className="space-y-3">
+                {[
+                  { emoji: "💪", day: REBUILD_DAY_LABELS.A },
+                  { emoji: "🚶", day: REBUILD_DAY_LABELS.D },
+                  { emoji: "🦵", day: REBUILD_DAY_LABELS.B },
+                  { emoji: "🚶", day: REBUILD_DAY_LABELS.E },
+                  { emoji: "🧘", day: REBUILD_DAY_LABELS.C },
+                  { emoji: "🚶", day: REBUILD_DAY_LABELS.F },
+                ].map((d) => (
+                  <div
+                    key={d.day}
+                    className="bg-gradient-to-r from-[#79A98C]/5 to-[#9DC1A5]/5 dark:from-[#79A98C]/10 dark:to-[#9DC1A5]/10 rounded-xl p-4 border border-[#79A98C]/20 dark:border-[#79A98C]/30"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="text-2xl">{d.emoji}</span>
+                      <h3 className="font-bold text-[#1B1714] dark:text-white">{d.day}</h3>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="bg-[#F0E9CE] dark:bg-[#3D3730] rounded-2xl p-6 border-2 border-[#F0E9CE] dark:border-[#4A433E]">
+              <h3 className="font-bold text-[#1B1714] dark:text-white mb-3">Training notes</h3>
+              <ul className="text-sm text-[#3D3730] dark:text-[#D4CFC9] space-y-2">
+                <li>{REBUILD_MINIMUM_DAY}</li>
+                <li>Weekly goal: 3 training days. Cardio days are a bonus: pick the walk or the ride, not both.</li>
+                <li>Weigh in once a month. Goal: 195 → 170 lb.</li>
+              </ul>
+              <ProgramStartDateControl
+                title="When does 2027 Rebuild start?"
+                description="Week 1 begins on this date. Pick a Monday so each week runs in order."
+                getStartDate={getRebuildProgramStartDate}
+                setStartDate={setRebuildProgramStartDate}
               />
             </div>
           </div>
